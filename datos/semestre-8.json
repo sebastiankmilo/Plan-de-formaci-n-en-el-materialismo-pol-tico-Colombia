@@ -4,6 +4,8 @@
   "paginas": 407,
   "paginas_semana": 25,
   "semanas": 16,
+  "carga_declarada": 407,
+  "paginas_semana_declarada": 25,
   "archivo": "semestre-8.json",
   "libros": [
     {
@@ -25,7 +27,7 @@
       "paginas": 65,
       "rango": "",
       "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 8.ª, caps. 24 «La llamada acumulación originaria» y 25 «Teoría moderna de la colonización».",
+      "detalle": "Sección 8.ª, caps. 24 «La llamada acumulación originaria» y 25 «Teoría moderna de la colonización»",
       "objetivo": "Origen violento del capitalismo y colonización: sección histórica de El Capital (Dec. 5)."
     },
     {
@@ -36,7 +38,7 @@
       "paginas": 42,
       "rango": "179–220",
       "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 2.ª A, caps. XIII–XVI: renta del suelo, renta nacional, reproducción y crisis (pp. 179–220).",
+      "detalle": "Sección 2.ª A, caps. XIII–XVI: renta del suelo, renta nacional, reproducción y crisis (pp. 179–220)",
       "objetivo": "Reproducción del capital social y crisis; cierre de la propedéutica económica (Dec. 5 y 9)."
     },
     {
@@ -47,7 +49,7 @@
       "paginas": 100,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Caps. 9–11 y «Epílogo».",
+      "detalle": "Caps. 9–11 y «Epílogo»",
       "objetivo": "Cierre de la unidad histórica: Foro de São Paulo, España y «no hay patria sin historia» (Dec. 3 y 5)."
     },
     {
@@ -58,7 +60,7 @@
       "paginas": 70,
       "rango": "",
       "modalidad": "Transversal · Bueno/MatPol",
-      "detalle": "Prólogo, introducción y cap. I, «El materialismo político como “vuelta del revés de Marx”».",
+      "detalle": "Prólogo, Introducción y Cap. I «El materialismo político como “vuelta del revés de Marx”»",
       "objetivo": "Ver la integración dialéctica de materialismo filosófico y materialismo histórico (Dec. 2)."
     }
   ]

@@ -1,9 +1,11 @@
 {
   "id": 3,
   "nivel": "Básico",
-  "paginas": 355,
-  "paginas_semana": 22,
+  "paginas": 301,
+  "paginas_semana": 19,
   "semanas": 16,
+  "carga_declarada": 355,
+  "paginas_semana_declarada": 22,
   "archivo": "semestre-3.json",
   "libros": [
     {
@@ -14,7 +16,7 @@
       "paginas": 50,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Secciones 5 «Modelo canónico de Estado. Capas y ramas», 6 «Origen del Estado» y 7 «Orígenes del capitalismo».",
+      "detalle": "Secciones 5 «Modelo canónico de Estado. Capas y ramas», 6 «Origen del Estado» y 7 «Orígenes del capitalismo»",
       "objetivo": "Aprender el modelo de capas y ramas del poder político y el origen del capitalismo (Dec. 2 y 5)."
     },
     {
@@ -36,7 +38,7 @@
       "paginas": 41,
       "rango": "54–94",
       "modalidad": "Transversal · Stalin",
-      "detalle": "«Los fundamentos del leninismo» (pp. 54–94).",
+      "detalle": "«Los fundamentos del leninismo» (pp. 54–94)",
       "objetivo": "Método, dictadura del proletariado, partido y estrategia: primer contacto con las Obras escogidas (Dec. 1 y 5)."
     },
     {
@@ -49,17 +51,6 @@
       "modalidad": "Transversal · Lenin",
       "detalle": "Libro completo.",
       "objetivo": "Distinguir marxismo-leninismo de anarquismo y espontaneísmo (Dec. 1 y 4)."
-    },
-    {
-      "id": "s3-4",
-      "titulo": "Manual de Economía Política",
-      "autor": "",
-      "pilar": "economia",
-      "paginas": 54,
-      "rango": "11–64",
-      "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 1.ª, caps. I–III: comunidad primitiva, esclavismo y feudalismo (pp. 11–64).",
-      "objetivo": "Propedéutica de El Capital: modos de producción previos al capitalismo (Dec. 6 y 9)."
     },
     {
       "id": "s3-5",
@@ -80,7 +71,7 @@
       "paginas": 110,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "«La falsa historia es el origen de la falsa política» y caps. 1–3.",
+      "detalle": "«La falsa historia es el origen de la falsa política» y caps. 1–3",
       "objetivo": "Introducir la doble lucha contra la Leyenda Negra y la unidad histórica de la Hispanidad (Dec. 5 y 7)."
     }
   ]

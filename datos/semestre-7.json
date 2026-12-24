@@ -4,6 +4,8 @@
   "paginas": 486,
   "paginas_semana": 30,
   "semanas": 16,
+  "carga_declarada": 486,
+  "paginas_semana_declarada": 30,
   "archivo": "semestre-7.json",
   "libros": [
     {
@@ -25,7 +27,7 @@
       "paginas": 20,
       "rango": "",
       "modalidad": "Transversal · Bueno/MatPol",
-      "detalle": "Nota al lector y preludio, «Las izquierdas y el mito de la unidad de la izquierda».",
+      "detalle": "Nota al lector y Preludio «Las izquierdas y el mito de la unidad de la izquierda»",
       "objetivo": "Fundamentar por qué es imposible la unidad de la izquierda (Dec. 4 y 8)."
     },
     {
@@ -36,7 +38,7 @@
       "paginas": 25,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "«Introducción».",
+      "detalle": "«Introducción»",
       "objetivo": "Relación entre materialismo y ciencias realmente existentes (Dec. 2 y 9)."
     },
     {
@@ -47,7 +49,7 @@
       "paginas": 110,
       "rango": "",
       "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 4.ª, cap. 13, «Maquinaria y gran industria».",
+      "detalle": "Sección 4.ª, cap. 13 «Maquinaria y gran industria»",
       "objetivo": "Fuerzas productivas, maquinaria y proletariado; desarrollo tecnocientífico sin tecnocracia (Dec. 9)."
     },
     {
@@ -58,7 +60,7 @@
       "paginas": 42,
       "rango": "247–288",
       "modalidad": "Troncal",
-      "detalle": "Cap. 5, «La Constitución de 1991 y su legado», y «Consideraciones finales» (pp. 247–288).",
+      "detalle": "Cap. 5 «La Constitución de 1991 y su legado» y «Consideraciones finales» (pp. 247–288)",
       "objetivo": "Cerrar el panorama histórico colombiano contemporáneo (Dec. 3)."
     },
     {
@@ -69,7 +71,7 @@
       "paginas": 34,
       "rango": "159–192",
       "modalidad": "Troncal",
-      "detalle": "Caps. V, VI y epílogo (pp. 159–192).",
+      "detalle": "Cap. V, VI y Epílogo (pp. 159–192)",
       "objetivo": "Geopolítica de la Iberofonía y universalismo iberófono contra la globalización (Dec. 2, 3 y 4)."
     },
     {
@@ -80,7 +82,7 @@
       "paginas": 125,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Partes VII en adelante (preguntas 51–100).",
+      "detalle": "Partes VII en adelante (preguntas 51–100)",
       "objetivo": "Comparación entre sociedades políticas, imperios y relaciones internacionales (Dec. 3 y 10)."
     }
   ]

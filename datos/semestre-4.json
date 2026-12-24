@@ -1,9 +1,11 @@
 {
   "id": 4,
   "nivel": "Básico",
-  "paginas": 402,
-  "paginas_semana": 25,
+  "paginas": 304,
+  "paginas_semana": 19,
   "semanas": 16,
+  "carga_declarada": 402,
+  "paginas_semana_declarada": 25,
   "archivo": "semestre-4.json",
   "libros": [
     {
@@ -25,7 +27,7 @@
       "paginas": 27,
       "rango": "20–46",
       "modalidad": "Transversal · Stalin",
-      "detalle": "«El marxismo y la cuestión nacional» (pp. 20–46).",
+      "detalle": "«El marxismo y la cuestión nacional» (pp. 20–46)",
       "objetivo": "Concepto de nación política frente al separatismo y la «autonomía cultural-nacional» (Dec. 3 y 7)."
     },
     {
@@ -36,19 +38,8 @@
       "paginas": 92,
       "rango": "67–158",
       "modalidad": "Troncal",
-      "detalle": "Caps. III y IV (pp. 67–158).",
+      "detalle": "Cap. III y IV (pp. 67–158)",
       "objetivo": "Modernidad que derrotó a la Iberofonía y socialismo como vía de reconstrucción (Dec. 2, 3 y 5)."
-    },
-    {
-      "id": "s4-3",
-      "titulo": "La política en 100 preguntas",
-      "autor": "Santiago Javier Armesilla",
-      "pilar": "politologia",
-      "paginas": 45,
-      "rango": "",
-      "modalidad": "Troncal",
-      "detalle": "Partes V–VI (preguntas 35–50).",
-      "objetivo": "Cuerpo de la sociedad política y tipología de regímenes (Dec. 2 y 5)."
     },
     {
       "id": "s4-4",
@@ -58,19 +49,8 @@
       "paginas": 130,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Caps. 4–7 y «Epílogo».",
+      "detalle": "Caps. 4–7 y «Epílogo»",
       "objetivo": "Legado cultural y político de España en América; desmontar la hispanofobia (Dec. 5 y 7)."
-    },
-    {
-      "id": "s4-5",
-      "titulo": "Manual de Economía Política",
-      "autor": "",
-      "pilar": "economia",
-      "paginas": 53,
-      "rango": "65–117",
-      "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 2.ª A, caps. IV–VII: mercancía, dinero, plusvalía (pp. 65–117).",
-      "objetivo": "Propedéutica de El Capital: mercancía, plusvalía y ley económica fundamental (Dec. 5)."
     },
     {
       "id": "s4-6",
@@ -80,7 +60,7 @@
       "paginas": 0,
       "rango": "",
       "modalidad": "Consulta",
-      "detalle": "Consulta permanente (glosario). No cuenta en la carga obligatoria.",
+      "detalle": "Consulta permanente (glosario)",
       "objetivo": "Glosario marxista de apoyo; no cuenta en la carga obligatoria."
     }
   ]

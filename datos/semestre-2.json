@@ -1,9 +1,11 @@
 {
   "id": 2,
   "nivel": "Básico",
-  "paginas": 467,
-  "paginas_semana": 29,
+  "paginas": 405,
+  "paginas_semana": 25,
   "semanas": 16,
+  "carga_declarada": 467,
+  "paginas_semana_declarada": 29,
   "archivo": "semestre-2.json",
   "libros": [
     {
@@ -14,20 +16,8 @@
       "paginas": 45,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Secciones 2 «La economía como política», 3 «Espacio antropológico» y 4 «El Estado».",
+      "detalle": "Secciones 2 «La economía como política», 3 «Espacio antropológico» y 4 «El Estado»",
       "objetivo": "Comprender economía y Estado como política real; base de la crítica a la democracia liberal (Dec. 2, 4 y 5)."
-    },
-    {
-      "id": "s2-1",
-      "titulo": "¿Qué es la ciencia?",
-      "autor": "Gustavo Bueno",
-      "pilar": "filosofia",
-      "paginas": 75,
-      "rango": "",
-      "modalidad": "Transversal · Bueno/MatPol",
-      "detalle": "Segunda mitad del libro.",
-      "objetivo": "Ciencia y materialismo: base para el desarrollo tecnocientífico al servicio de los trabajadores (Dec. 2 y 9).",
-      "pendiente": true
     },
     {
       "id": "s2-2",
@@ -45,11 +35,11 @@
       "titulo": "La política en 100 preguntas",
       "autor": "Santiago Javier Armesilla",
       "pilar": "politologia",
-      "paginas": 85,
+      "paginas": 45,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Partes I–IV (preguntas 1–34).",
-      "objetivo": "Categorías de la politología (sociedad política, Estado, imperio) para pensar la política sin ideologismos (Dec. 2)."
+      "detalle": "Partes V–VI (preguntas 35–50)",
+      "objetivo": "Cuerpo de la sociedad política y tipología de regímenes (Dec. 2 y 5)."
     },
     {
       "id": "s2-4",
@@ -59,7 +49,7 @@
       "paginas": 86,
       "rango": "87–172",
       "modalidad": "Troncal",
-      "detalle": "Caps. 2 «La revolución en marcha…» y 3 «La Violencia» (pp. 87–172).",
+      "detalle": "Cap. 2 «La revolución en marcha…» y cap. 3 «La Violencia» (pp. 87–172)",
       "objetivo": "Entender la polarización, la violencia y el papel de las clases en la Colombia del siglo XX (Dec. 5 y 6)."
     },
     {
@@ -70,8 +60,19 @@
       "paginas": 96,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Preguntas 61–100.",
+      "detalle": "Preguntas 61–100",
       "objetivo": "Completar el vocabulario económico: mercado, dinero, Estado y ciclos (Dec. 5 y 9)."
+    },
+    {
+      "id": "s2-manual-de-economia-politica",
+      "titulo": "Manual de Economía Política",
+      "autor": "",
+      "pilar": "economia",
+      "paginas": 53,
+      "rango": "65–117",
+      "modalidad": "Transversal · El Capital",
+      "detalle": "Sección 2.ª A, caps. IV–VII: mercancía, dinero, plusvalía (pp. 65–117)",
+      "objetivo": "Propedéutica de El Capital: mercancía, plusvalía y ley económica fundamental (Dec. 5)."
     }
   ]
 }

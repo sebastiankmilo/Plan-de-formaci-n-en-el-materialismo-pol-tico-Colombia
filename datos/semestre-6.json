@@ -4,6 +4,8 @@
   "paginas": 457,
   "paginas_semana": 29,
   "semanas": 16,
+  "carga_declarada": 457,
+  "paginas_semana_declarada": 29,
   "archivo": "semestre-6.json",
   "libros": [
     {
@@ -14,7 +16,7 @@
       "paginas": 85,
       "rango": "",
       "modalidad": "Transversal · Lenin",
-      "detalle": "Caps. IV–V y conclusión.",
+      "detalle": "Caps. IV–V y Conclusión",
       "objetivo": "Organización de revolucionarios y órgano político nacional; centralismo democrático (Dec. 1 y 6)."
     },
     {
@@ -25,7 +27,7 @@
       "paginas": 70,
       "rango": "15–84",
       "modalidad": "Transversal · Bueno/MatPol",
-      "detalle": "Preludio, cap. I y cap. II (pp. 15–84).",
+      "detalle": "Preludio, cap. I y cap. II (pp. 15–84)",
       "objetivo": "Crítica a la «democracia realmente existente» y al fundamentalismo democrático (Dec. 4 y 5)."
     },
     {
@@ -36,7 +38,7 @@
       "paginas": 28,
       "rango": "121–148",
       "modalidad": "Transversal · Stalin",
-      "detalle": "«Cuestiones del leninismo» (pp. 121–148).",
+      "detalle": "«Cuestiones del leninismo» (pp. 121–148)",
       "objetivo": "Revolución proletaria, partido y edificación socialista en un solo país (Dec. 1 y 5)."
     },
     {
@@ -47,7 +49,7 @@
       "paginas": 70,
       "rango": "",
       "modalidad": "Transversal · El Capital",
-      "detalle": "Sección 3.ª, cap. 8, «La jornada de trabajo».",
+      "detalle": "Sección 3.ª, cap. 8 «La jornada de trabajo»",
       "objetivo": "Sección histórico-política de El Capital: la lucha obrera por la jornada (Dec. 6)."
     },
     {
@@ -58,7 +60,7 @@
       "paginas": 130,
       "rango": "",
       "modalidad": "Troncal",
-      "detalle": "Caps. 5–8.",
+      "detalle": "Caps. 5–8",
       "objetivo": "Desmontar los imperios «jueces» (Inglaterra, Holanda, EE. UU.) y su esclavismo (Dec. 3 y 5)."
     },
     {
@@ -69,7 +71,7 @@
       "paginas": 74,
       "rango": "173–246",
       "modalidad": "Troncal",
-      "detalle": "Cap. 4, «Del Frente Nacional a la Constitución de 1991» (pp. 173–246).",
+      "detalle": "Cap. 4 «Del Frente Nacional a la Constitución de 1991» (pp. 173–246)",
       "objetivo": "Conflicto armado y régimen político colombiano desde la dictadura de la burguesía (Dec. 3 y 5)."
     }
   ]
