@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta · Ocho umbrales — Mapa de niveles de la ruta de formación</title>
+<style>
+  :root{
+    --paper:#fff8ea; --ink:#1b1916; --muted:#5e655a; --line:#d8c9ad; --gold:#c99a55; --gold-hi:#f3cf87; --ok:#356b43;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --fil:#6d28d9; --his:#b45309; --pol:#be123c; --eco:#0f766e;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:#0e1722;color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+  [hidden]{display:none!important}
+
+  .um-app{
+    container-type:inline-size; container-name:um;
+    position:relative; height:100%; min-height:520px; display:flex; flex-direction:column; overflow:hidden;
+    background:#101a28;
+  }
+  .um-oculto-visual{position:absolute!important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  /* ---------------- Barra de juego ---------------- */
+  .um-barra{
+    position:relative; z-index:40; flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px;
+    padding:9px 16px 10px; background:
+      radial-gradient(120% 180% at 0% 0%,rgba(201,154,85,.2),rgba(201,154,85,0) 46%),
+      linear-gradient(180deg,#201711,#160f0c);
+    border-bottom:2px solid #b68a4a; color:#f7ecd7;
+    box-shadow:0 8px 20px -12px rgba(0,0,0,.7);
+  }
+  .um-barra:after{content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:repeating-linear-gradient(90deg,#f2d08a 0 14px,transparent 14px 26px); opacity:.35; pointer-events:none}
+  .um-marca{display:flex; align-items:center; gap:9px; flex:none}
+  .um-logo{width:31px; height:31px; flex:none; display:grid; place-items:center; border:1px solid rgba(242,208,138,.55); border-radius:50%; color:#f2d08a; background:rgba(255,255,255,.04)}
+  .um-logo svg{width:24px; height:24px; display:block}
+  .um-marca-txt{display:flex; flex-direction:column; gap:1px; line-height:1}
+  .um-kicker{font-size:9px; font-weight:800; letter-spacing:.17em; text-transform:uppercase; color:#d9b77d}
+  .um-marca h1{margin:0; font-family:var(--serif); font-weight:600; font-size:22px; line-height:1; letter-spacing:-.01em; color:#fdf3df; white-space:nowrap}
+  .um-mundo-actual{display:flex; align-items:center; gap:8px; flex:none; min-width:0; padding-left:14px; border-left:1px solid rgba(242,208,138,.22)}
+  .um-mundo-dot{width:11px; height:11px; flex:none; border-radius:50%; background:#c5522f; box-shadow:0 0 0 3px rgba(197,82,47,.25)}
+  .um-mundo-actual[data-mundo="intermedio"] .um-mundo-dot{background:#6ea6b6; box-shadow:0 0 0 3px rgba(110,166,182,.22)}
+  .um-app[data-modo="general"] .um-mundo-dot{background:linear-gradient(135deg,#c5522f 0 50%,#6ea6b6 50% 100%); box-shadow:0 0 0 3px rgba(242,208,138,.22)}
+  .um-mundo-actual div{display:flex; flex-direction:column; line-height:1.15; min-width:0}
+  .um-mundo-actual b{font-family:var(--serif); font-size:15px; font-weight:600; color:#fdf3df; white-space:nowrap}
+  .um-mundo-actual small{font-size:9.5px; font-weight:700; letter-spacing:.055em; text-transform:uppercase; color:#c9b391; white-space:nowrap}
+
+  .um-filtros{display:flex; align-items:center; flex-wrap:wrap; gap:5px; flex:1 1 300px; min-width:0}
+  .um-chip{
+    display:inline-flex; align-items:center; gap:5px; flex:none; padding:4px 9px; border-radius:999px;
+    border:1px solid rgba(242,208,138,.25); background:rgba(255,255,255,.055); color:#f3e7d2;
+    font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .um-chip i{width:8px; height:8px; border-radius:50%; background:var(--pc,#c9b391); flex:none}
+  .um-chip em{font-style:normal; font-size:10px; font-weight:600; opacity:.68; font-variant-numeric:tabular-nums}
+  .um-chip:hover{border-color:rgba(242,208,138,.65); background:rgba(255,255,255,.11)}
+  .um-chip[aria-pressed="true"]{background:#f2d596; border-color:#f2d596; color:#24160d}
+  .um-chip[aria-pressed="true"] em{opacity:.75}
+  .um-controles{display:flex; align-items:center; gap:5px; flex:none; margin-left:auto}
+  .um-ctrl{
+    min-width:31px; height:31px; display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:0 8px;
+    border:1px solid rgba(242,208,138,.28); border-radius:9px; background:rgba(255,255,255,.055); color:#f7ecd7;
+    font-size:11px; font-weight:700; cursor:pointer; transition:background .18s ease,border-color .18s ease;
+  }
+  .um-ctrl svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .um-ctrl:hover:not(:disabled):not([aria-pressed="true"]){background:rgba(255,255,255,.13); border-color:rgba(242,208,138,.65)}
+  .um-ctrl:disabled{opacity:.32; cursor:default}
+  .um-ctrl[aria-pressed="true"],.um-ctrl[aria-pressed="true"]:hover:not(:disabled){background:#f2d596; border-color:#f2d596; color:#24160d}
+  .um-ctrl--texto{padding:0 11px}
+  .um-ico-play{display:none}
+  .um-app.is-pausado .um-ico-pausa{display:none}
+  .um-app.is-pausado .um-ico-play{display:block}
+
+  /* ---------------- Escena ---------------- */
+  .um-escena{position:relative; flex:1 1 auto; min-height:0; overflow:hidden; background:#0d1c30}
+  .um-capa{
+    position:absolute; inset:0; z-index:1; visibility:hidden; opacity:0; pointer-events:none;
+    transition:opacity .4s ease, transform .62s cubic-bezier(.22,.8,.2,1), visibility 0s linear .4s;
+    will-change:opacity,transform;
+  }
+  .um-capa--detalle{transform:scale(1.035); transform-origin:50% 42%}
+  .um-capa--general{transform:scale(.93); transform-origin:50% 50%}
+  .um-app[data-modo="detalle"] .um-capa--general{transform:scale(1.045)}
+  .um-app[data-modo="general"] .um-capa--detalle{transform:scale(.93)}
+  .um-app[data-modo="detalle"] .um-capa--detalle,
+  .um-app[data-modo="general"] .um-capa--general{
+    z-index:2; visibility:visible; opacity:1; pointer-events:auto; transform:none;
+    transition:opacity .4s ease, transform .62s cubic-bezier(.22,.8,.2,1), visibility 0s linear 0s;
+  }
+  .um-sombra{position:absolute; left:0; right:0; z-index:8; pointer-events:none; height:26px}
+  .um-sombra--sup{top:0; background:linear-gradient(180deg,rgba(8,12,18,.3),rgba(8,12,18,0))}
+  .um-sombra--inf{bottom:0; height:34px; background:linear-gradient(0deg,rgba(8,12,18,.36),rgba(8,12,18,0))}
+
+  /* ---------------- Detalle: mundos, arte, camino ---------------- */
+  .um-clip{
+    position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; scroll-snap-type:y proximity; outline:none;
+    scrollbar-width:thin; scrollbar-color:rgba(233,197,125,.92) rgba(255,255,255,.06);
+    -webkit-overflow-scrolling:touch;
+  }
+  .um-clip:focus-visible{outline:2px solid var(--gold-hi); outline-offset:-4px}
+  .um-clip::-webkit-scrollbar{width:10px}
+  .um-clip::-webkit-scrollbar-track{background:rgba(0,0,0,.12)}
+  .um-clip::-webkit-scrollbar-thumb{background:#d9b16c; border-radius:99px; border:3px solid transparent; background-clip:padding-box}
+  .um-lienzo{position:relative; padding-bottom:4px}
+
+  .um-mundo, .um-mundo-mapa{
+    --wm-ink:#3a140e; --wm-soft:#6b3525; --wm-line:#7e1a1a; --wm-ruta-ink:#4b1112; --wm-ruta:#f2d18c; --wm-ruta-guia:#7c1c1c;
+    --wm-borde:rgba(95,35,20,.34); --wm-sombra:rgba(88,32,17,.4); --wm-cartel:rgba(253,242,222,.92); --wm-via-cab:rgba(255,247,234,.74);
+    --wm-sello:#8f1d1d; --wm-sello-track:rgba(70,25,15,.24); --wm-sello-bg:#fff7e7; --wm-sello-ink:#37130e;
+    --wm-isla:linear-gradient(140deg,rgba(255,248,235,.95),rgba(246,220,185,.94)); --wm-isla-lado:#8a2a1e; --wm-isla-borde:rgba(100,35,20,.35);
+    --wm-parada-anillo:#fff8ea;
+  }
+  .um-mundo[data-mundo="basico"], .um-mundo-mapa[data-mundo="basico"]{
+    background:linear-gradient(180deg,#f5dcb9 0%,#eec399 26%,#e2a273 62%,#cf8059 100%);
+  }
+  .um-mundo[data-mundo="intermedio"], .um-mundo-mapa[data-mundo="intermedio"]{
+    --wm-ink:#fbf1dc; --wm-soft:#cbd7d6; --wm-line:#e7c17a; --wm-ruta-ink:#041425; --wm-ruta:#e9c57d; --wm-ruta-guia:#0d2946;
+    --wm-borde:rgba(240,208,152,.32); --wm-sombra:rgba(0,0,0,.52); --wm-cartel:rgba(8,22,40,.86); --wm-via-cab:rgba(255,255,255,.065);
+    --wm-sello:#e7c17a; --wm-sello-track:rgba(245,228,196,.22); --wm-sello-bg:#0f2239; --wm-sello-ink:#fbf1dc;
+    --wm-isla:linear-gradient(140deg,rgba(17,39,64,.93),rgba(8,24,42,.95)); --wm-isla-lado:#b88a4e; --wm-isla-borde:rgba(240,208,152,.32);
+    --wm-parada-anillo:#0d2238;
+    background:linear-gradient(180deg,#0b1c34 0%,#123050 28%,#1a3c59 62%,#28566d 100%);
+  }
+  .um-mundo{position:relative; isolation:isolate; overflow:hidden; padding:0 0 6px}
+  .um-arte{
+    position:sticky; top:0; z-index:0; width:100%; height:var(--um-escena-h,620px); margin-bottom:calc(-1 * var(--um-escena-h,620px));
+    overflow:hidden; pointer-events:none;
+  }
+  .um-arte svg{width:100%; height:100%; display:block}
+  .um-camino{position:absolute; inset:0; z-index:1; width:100%; height:100%; overflow:visible; pointer-events:none}
+  .um-mundo[data-mundo="basico"] .um-camino-borde, .um-mundo-mapa[data-mundo="basico"] .um-camino-borde{stroke:#4b1112}
+  .um-mundo[data-mundo="basico"] .um-camino-cinta, .um-mundo-mapa[data-mundo="basico"] .um-camino-cinta{stroke:#f2d18c}
+  .um-mundo[data-mundo="basico"] .um-camino-guia, .um-mundo-mapa[data-mundo="basico"] .um-camino-guia{stroke:#7c1c1c}
+  .um-mundo[data-mundo="intermedio"] .um-camino-borde, .um-mundo-mapa[data-mundo="intermedio"] .um-camino-borde{stroke:#041425}
+  .um-mundo[data-mundo="intermedio"] .um-camino-cinta, .um-mundo-mapa[data-mundo="intermedio"] .um-camino-cinta{stroke:#e9c57d}
+  .um-mundo[data-mundo="intermedio"] .um-camino-guia, .um-mundo-mapa[data-mundo="intermedio"] .um-camino-guia{stroke:#0d2946}
+  .um-camino-guia{animation:umFlujo 1.6s linear infinite}
+  .um-camino-cinta{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+
+  .um-mundo-cab{position:relative; z-index:3; padding:26px 26px 12px 74px}
+  .um-cartel{
+    position:relative; display:inline-flex; flex-direction:column; align-items:flex-start; max-width:min(560px,88%);
+    padding:11px 20px 12px 22px; color:var(--wm-ink); background:var(--wm-cartel);
+    border:1px solid var(--wm-borde); border-radius:4px 18px 18px 18px;
+    box-shadow:0 3px 0 rgba(0,0,0,.16), 0 12px 26px -14px rgba(0,0,0,.55);
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+    backdrop-filter:blur(2px);
+  }
+  .um-mundo-k{margin:0; font-size:9.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--wm-soft)}
+  .um-cartel h2{margin:2px 0 2px; font-family:var(--serif); font-size:32px; font-weight:600; line-height:1; letter-spacing:-.012em; color:var(--wm-ink)}
+  .um-mundo-m{margin:0; font-size:11.5px; font-weight:600; color:var(--wm-soft); font-variant-numeric:tabular-nums}
+
+  /* Fases / terrazas */
+  .um-fase{
+    position:relative; z-index:3; display:grid; grid-template-columns:86px minmax(0,1fr); column-gap:8px; align-items:start;
+    padding:14px 24px 4px 0; scroll-snap-align:start; scroll-margin-top:2px;
+  }
+  .um-fase[data-lado="der"]{grid-template-columns:minmax(0,1fr) 86px; padding:14px 0 4px 24px}
+  .um-fase[data-lado="izq"] .um-hito{grid-column:1; grid-row:1}
+  .um-fase[data-lado="izq"] .um-terraza{grid-column:2; grid-row:1}
+  .um-fase[data-lado="der"] .um-hito{grid-column:2; grid-row:1}
+  .um-fase[data-lado="der"] .um-terraza{grid-column:1; grid-row:1}
+  .um-hito{position:relative; z-index:4; display:flex; flex-direction:column; align-items:center; gap:5px; padding-top:8px}
+  .um-sello{
+    width:58px; height:58px; flex:none; padding:4px; border-radius:50%; position:relative;
+    background:conic-gradient(var(--wm-sello) var(--p,0%),var(--wm-sello-track) 0);
+    box-shadow:0 5px 12px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.1);
+  }
+  .um-sello span{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:var(--wm-sello-bg); color:var(--wm-sello-ink); border:1px solid var(--wm-borde);
+    font-family:var(--serif); font-weight:700; font-size:21px; line-height:1; letter-spacing:-.01em;
+  }
+  .um-hito-pie{font-size:8.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--wm-soft); text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .um-mundo[data-mundo="intermedio"] .um-hito-pie{color:#f4dfb8}
+
+  .um-terraza{position:relative; min-width:0; padding:0 9px 11px 0; filter:drop-shadow(8px 9px 0 var(--wm-sombra)) drop-shadow(0 16px 20px rgba(0,0,0,.28))}
+  .um-fase[data-lado="der"] .um-terraza{padding:0 0 11px 9px}
+  .um-terraza-cara{
+    position:relative; padding:11px 14px 13px; color:var(--wm-ink); border:1px solid var(--wm-borde);
+    clip-path:polygon(22px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 22px);
+    background:var(--wm-panel);
+  }
+  .um-fase[data-lado="der"] .um-terraza-cara{
+    clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,16px 100%,0 calc(100% - 16px));
+  }
+  .um-mundo[data-mundo="basico"] .um-terraza-cara{background:linear-gradient(155deg,rgba(255,250,238,.95),rgba(249,231,204,.93) 55%,rgba(242,209,168,.94))}
+  .um-mundo[data-mundo="intermedio"] .um-terraza-cara{background:linear-gradient(155deg,rgba(17,38,62,.95),rgba(13,31,52,.96) 55%,rgba(9,24,42,.97))}
+  .um-terraza-cara::after{
+    content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);
+    clip-path:inherit;
+  }
+  .um-mundo[data-mundo="basico"] .um-terraza-cara::after{box-shadow:inset 0 0 0 2px rgba(94,33,18,.18); background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 26%)}
+  .um-fase-cab{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:1px 3px 8px}
+  .um-fase-k{margin:0; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--wm-soft)}
+  .um-fase h3{margin:1px 0 0; font-family:var(--serif); font-size:25px; font-weight:600; line-height:1.02; letter-spacing:-.01em; color:var(--wm-ink)}
+  .um-fase-datos{display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:4px 5px; padding-top:2px}
+  .um-fase-datos span{display:inline-flex; align-items:center; gap:4px; border:1px solid var(--wm-borde); border-radius:999px; padding:3px 8px; background:var(--wm-via-cab); color:var(--wm-ink); font-size:10px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .um-fase-datos .um-fase-pct{color:var(--wm-soft); font-weight:800}
+
+  .um-vias{display:flex; flex-direction:column; gap:5px}
+  .um-via{display:grid; grid-template-columns:106px minmax(0,1fr); gap:7px; align-items:stretch; transition:opacity .25s ease,filter .25s ease}
+  .um-via[data-pilar="filosofia"]{--pc:var(--fil); --pc-soft:rgba(109,40,217,.16)}
+  .um-via[data-pilar="historia"]{--pc:var(--his); --pc-soft:rgba(180,83,9,.17)}
+  .um-via[data-pilar="politologia"]{--pc:var(--pol); --pc-soft:rgba(190,18,60,.15)}
+  .um-via[data-pilar="economia"]{--pc:var(--eco); --pc-soft:rgba(15,118,110,.17)}
+  .um-via-cab{
+    display:flex; align-items:center; gap:6px; min-width:0; padding:5px 7px 5px 8px; border-radius:10px;
+    border:1px solid var(--wm-borde); border-left:4px solid var(--pc); background:var(--wm-via-cab);
+  }
+  .um-via-ico{width:22px; height:22px; flex:none; display:inline-flex; align-items:center; justify-content:center; border-radius:7px; background:var(--pc); color:#fff; font-size:10px; font-weight:800; line-height:1}
+  .um-via-nom{font-size:11px; font-weight:800; line-height:1.1; color:var(--wm-ink)}
+  .um-via-num{margin-left:auto; flex:none; font-size:9px; font-weight:800; color:var(--wm-soft); white-space:nowrap}
+  .um-via-pista{position:relative; display:flex; align-items:flex-start; gap:9px; min-width:0; padding:0 6px 0 4px}
+  .um-via-pista::before{
+    content:""; position:absolute; left:4px; right:4px; top:10px; height:9px; border-radius:99px; background:var(--pc); opacity:.88;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.25);
+  }
+  .um-via-pista::after{
+    content:""; position:absolute; left:12px; right:10px; top:13px; height:3px; border-radius:99px;
+    background:repeating-linear-gradient(90deg,rgba(255,248,230,.55) 0 8px,transparent 8px 22px); opacity:.55; pointer-events:none;
+  }
+  .um-libro{
+    position:relative; z-index:1; flex:1 1 0; max-width:330px; min-width:0; display:flex; flex-direction:column; align-items:flex-start;
+    padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer;
+  }
+  .um-parada{
+    position:relative; width:29px; height:29px; flex:none; margin-left:5px; margin-bottom:6px; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:var(--pc); color:#fff; border:3px solid var(--wm-parada-anillo);
+    font-size:10.5px; font-weight:800; line-height:1; box-shadow:0 0 0 1px rgba(0,0,0,.3),0 4px 8px rgba(0,0,0,.35);
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease;
+  }
+  .um-carta{
+    width:100%; min-width:0; display:flex; flex-direction:column; gap:3px; padding:7px 9px 8px 10px;
+    border:1px solid rgba(72,45,26,.22); border-radius:5px 12px 12px 12px; background:var(--paper); color:var(--ink);
+    box-shadow:0 2px 0 rgba(48,26,12,.22),0 9px 14px -11px rgba(0,0,0,.45);
+    transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;
+  }
+  .um-libro:hover .um-carta{transform:translateY(-3px); border-color:var(--pc); box-shadow:0 3px 0 rgba(48,26,12,.18),0 14px 20px -12px rgba(0,0,0,.5)}
+  .um-libro:hover .um-parada{transform:scale(1.1); box-shadow:0 0 0 4px var(--pc-soft),0 0 0 1px rgba(0,0,0,.3),0 5px 10px rgba(0,0,0,.4)}
+  .um-libro:focus-visible{outline:none}
+  .um-libro:focus-visible .um-carta{outline:2px solid var(--gold-hi); outline-offset:2px}
+  .um-libro:focus-visible .um-parada{box-shadow:0 0 0 4px var(--gold-hi),0 4px 8px rgba(0,0,0,.35)}
+  .um-libro.is-sig .um-parada{box-shadow:0 0 0 4px rgba(243,207,135,.75),0 0 0 8px rgba(243,207,135,.22),0 4px 8px rgba(0,0,0,.4); animation:umLatido 2.8s ease-in-out infinite}
+  .um-libro.is-sig .um-carta{box-shadow:0 0 0 2px var(--gold),0 3px 0 rgba(48,26,12,.2),0 12px 18px -12px rgba(0,0,0,.5)}
+  .um-libro.is-abierto .um-carta{transform:translateY(-2px); border-color:var(--pc); box-shadow:0 0 0 2px var(--pc),0 14px 22px -12px rgba(0,0,0,.55)}
+  .um-libro.is-abierto .um-parada{transform:scale(1.12); box-shadow:0 0 0 4px var(--pc-soft),0 0 0 2px var(--pc)}
+  .um-libro.is-leida .um-parada{background:var(--paper); color:var(--pc); border-color:var(--pc); box-shadow:0 0 0 1px var(--pc),0 3px 6px rgba(0,0,0,.25)}
+  .um-libro.is-leida .um-carta{background:#eef0e2; border-color:rgba(72,88,60,.35)}
+  .um-libro.is-leida .um-titulo{color:#4a5444}
+  .um-carta-top{display:flex; align-items:center; flex-wrap:wrap; gap:2px 5px; min-width:0}
+  .um-pag{font-size:9.5px; font-weight:800; color:#596054; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .um-sello-mini{display:none; font-size:8.5px; font-weight:800; line-height:1.5; padding:0 5px; border-radius:99px; white-space:nowrap}
+  .um-sello-mini--vuelve{display:inline-block; order:2; color:#6b4305; background:#f8e8c9; border:1px solid #e6c793}
+  .um-sello-mini--leida{order:3; color:#285434; background:#dcecd8}
+  .um-sello-mini--sig{order:4; color:#6b1616; background:#ffefc4; border:1px solid #eed391}
+  .um-libro.is-leida .um-sello-mini--leida{display:inline-block}
+  .um-libro.is-sig .um-sello-mini--sig{display:inline-block}
+  .um-libro.is-leida .um-sello-mini--sig{order:4}
+  .um-libro.is-leida .um-sello-mini--leida{order:3}
+  .um-libro.is-leida .um-sello-mini--vuelve{display:none}
+  .um-titulo{
+    font-family:var(--serif); font-size:14px; font-weight:600; line-height:1.15; letter-spacing:-.002em; color:var(--ink);
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere;
+  }
+  .um-autor{font-size:10px; line-height:1.2; color:#5e655a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .um-vacia{
+    position:relative; z-index:1; display:inline-flex; align-items:center; gap:6px; padding:6px 10px; margin-top:0; border-radius:9px;
+    border:1px dashed var(--wm-borde); background:var(--wm-cartel); color:var(--wm-ink); font-size:10.5px; line-height:1.25;
+  }
+  .um-vacia::before{content:""; width:8px; height:8px; flex:none; border-radius:50%; background:var(--pc); opacity:.8}
+  .um-app[data-filtro="filosofia"] .um-via:not([data-pilar="filosofia"]),
+  .um-app[data-filtro="historia"] .um-via:not([data-pilar="historia"]),
+  .um-app[data-filtro="politologia"] .um-via:not([data-pilar="politologia"]),
+  .um-app[data-filtro="economia"] .um-via:not([data-pilar="economia"]){opacity:.2; filter:grayscale(.6)}
+  .um-app .um-via:hover,.um-app .um-via:focus-within{opacity:1; filter:none}
+  .um-app[data-filtro="filosofia"] .um-ov-via:not([data-pilar="filosofia"]),
+  .um-app[data-filtro="historia"] .um-ov-via:not([data-pilar="historia"]),
+  .um-app[data-filtro="politologia"] .um-ov-via:not([data-pilar="politologia"]),
+  .um-app[data-filtro="economia"] .um-ov-via:not([data-pilar="economia"]){opacity:.2; filter:grayscale(.6)}
+  .um-app .um-ov-via:hover{opacity:1; filter:none}
+
+  .um-puerta{position:relative; z-index:3; display:flex; justify-content:center; align-items:center; padding:4px 22px 5px; min-height:92px}
+  .um-puerta-caja{
+    display:inline-flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:7px 12px; max-width:680px;
+    padding:8px 14px; border-radius:14px; border:1px dashed var(--wm-borde); background:var(--wm-cartel); color:var(--wm-ink);
+    box-shadow:0 8px 18px -12px rgba(0,0,0,.55); backdrop-filter:blur(2px);
+  }
+  .um-puerta-k{font-family:var(--serif); font-size:15px; font-weight:700; white-space:nowrap; color:var(--wm-ink)}
+  .um-puerta-k b{color:var(--wm-line); padding:0 2px}
+  .um-puerta-t{font-size:11px; line-height:1.3; color:var(--wm-soft); min-width:0; flex:1 1 180px}
+  .um-puerta-t b{color:var(--wm-ink)}
+  .um-puerta-ir{
+    flex:none; padding:5px 11px; border-radius:999px; border:1px solid var(--wm-borde); background:var(--wm-sello-bg); color:var(--wm-sello-ink);
+    font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;
+  }
+  .um-puerta-ir:hover{border-color:var(--wm-line)}
+  .um-puerta-ir:focus-visible{outline:2px solid var(--wm-line); outline-offset:2px}
+
+  .um-final{position:relative; z-index:3; display:flex; justify-content:center; padding:14px 24px 38px}
+  .um-final-caja{
+    max-width:620px; padding:13px 18px 15px; border-radius:16px; border:1px solid var(--wm-borde); background:var(--wm-cartel);
+    color:var(--wm-ink); box-shadow:0 10px 24px -14px rgba(0,0,0,.6); text-align:center;
+  }
+  .um-final-k{margin:0 0 3px; font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--wm-soft)}
+  .um-final h2{margin:0 0 5px; font-family:var(--serif); font-size:25px; font-weight:600; line-height:1.05; color:var(--wm-ink)}
+  .um-final p{margin:0; font-size:11.5px; line-height:1.45; color:var(--wm-soft)}
+  .um-final-acciones{display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .um-final-btn{
+    border:1px solid var(--wm-borde); border-radius:999px; background:var(--wm-sello-bg); color:var(--wm-sello-ink);
+    padding:5px 12px; font-size:11px; font-weight:800; cursor:pointer;
+  }
+  .um-final-btn:hover{border-color:var(--wm-line)}
+  .um-final-btn:focus-visible{outline:2px solid var(--wm-line); outline-offset:2px}
+
+  /* ---------------- Vista general 2.5D ---------------- */
+  .um-ov{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#d9b16c rgba(255,255,255,.06); background:#0c1b2f}
+  .um-ov::-webkit-scrollbar{width:10px}
+  .um-ov::-webkit-scrollbar-thumb{background:#d9b16c; border-radius:99px; border:3px solid transparent; background-clip:padding-box}
+  .um-ov-lienzo{position:relative; min-height:100%}
+  .um-mundo-mapa{position:relative; isolation:isolate; overflow:hidden; padding:8px 14px 11px}
+  .um-ov-arte{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+  .um-ov-arte svg{width:100%; height:100%; display:block}
+  .um-ov-cab{position:relative; z-index:3; display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 8px; padding:1px 4px 7px; color:var(--wm-ink)}
+  .um-ov-cab .k{font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--wm-soft)}
+  .um-ov-cab h2{margin:0; font-family:var(--serif); font-size:23px; font-weight:600; line-height:1; letter-spacing:-.012em; color:var(--wm-ink); text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .um-ov-cab .m{margin-left:auto; font-size:10px; font-weight:700; color:var(--wm-soft); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .um-ov-fases{position:relative; z-index:3; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 18px; align-items:start; padding:0 4px 0 0}
+  .um-isla{position:relative; z-index:3; min-width:0; padding-left:50px}
+  .um-isla:nth-child(even){margin-top:13px}
+  .um-isla-caja{position:relative; min-width:0}
+  .um-isla-caja::before{
+    content:""; position:absolute; inset:6px -8px -8px 8px; z-index:0; background:var(--wm-isla-lado);
+    clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px); opacity:.92;
+    box-shadow:0 6px 10px -4px rgba(0,0,0,.35);
+  }
+  .um-isla-cara{
+    position:relative; z-index:1; padding:8px 11px 9px 14px; clip-path:polygon(16px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 16px);
+    background:var(--wm-isla); color:var(--wm-ink); border:0;
+  }
+  .um-mundo-mapa[data-mundo="basico"] .um-isla-cara{box-shadow:inset 0 0 0 1px rgba(100,35,20,.18)}
+  .um-isla-caja{filter:drop-shadow(0 6px 9px rgba(0,0,0,.22))}
+  .um-isla:hover .um-isla-cara{filter:brightness(1.04)}
+  .um-ov-sello{
+    position:absolute; left:0; top:50%; transform:translateY(-50%); z-index:5; width:44px; height:44px; padding:4px; border:0; border-radius:50%;
+    cursor:pointer; background:conic-gradient(var(--wm-sello) var(--p,0%),var(--wm-sello-track) 0);
+    box-shadow:0 4px 10px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.12);
+  }
+  .um-ov-sello span{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:var(--wm-sello-bg); color:var(--wm-sello-ink); border:1px solid var(--wm-borde);
+    font-family:var(--serif); font-size:16px; font-weight:700; line-height:1;
+  }
+  .um-ov-sello:hover,.um-ov-sello:focus-visible{transform:translateY(-50%) scale(1.1)}
+  .um-ov-sello:focus-visible{outline:2px solid var(--wm-line); outline-offset:3px}
+  .um-ov-cab-btn{display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; min-width:0; padding:0 0 3px; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer}
+  .um-ov-cab-btn b{font-size:11.5px; font-weight:800; line-height:1.1; white-space:nowrap; color:var(--wm-ink)}
+  .um-ov-cab-btn span{font-size:9.5px; font-weight:700; line-height:1.1; color:var(--wm-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .um-ov-cab-btn em{flex:none; font-style:normal; font-size:8.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--wm-soft); opacity:0; transition:opacity .18s ease}
+  .um-ov-cab-btn:hover em,.um-ov-cab-btn:focus-visible em{opacity:1}
+  .um-ov-cab-btn:focus-visible{outline:2px solid var(--wm-line); outline-offset:2px; border-radius:4px}
+  .um-ov-vias{display:grid; gap:1px}
+  .um-ov-via{position:relative; display:flex; align-items:center; gap:5px; height:14px; min-width:0; transition:opacity .2s ease,filter .2s ease}
+  .um-ov-via[data-pilar="filosofia"]{--pc:var(--fil)}
+  .um-ov-via[data-pilar="historia"]{--pc:var(--his)}
+  .um-ov-via[data-pilar="politologia"]{--pc:var(--pol)}
+  .um-ov-via[data-pilar="economia"]{--pc:var(--eco)}
+  .um-ov-via-ico{position:relative; z-index:1; flex:none; width:12px; font-size:8px; font-weight:800; line-height:1; text-align:center; color:var(--wm-soft)}
+  .um-ov-linea{position:absolute; left:17px; right:0; top:50%; height:4px; margin-top:-2px; border-radius:99px; background:linear-gradient(90deg,var(--pc) 0%,var(--pc) 68%,rgba(255,255,255,0) 100%); opacity:.82}
+  .um-ov-puntos{position:relative; z-index:1; display:flex; align-items:center; gap:16px; flex:1; min-width:0; height:100%; padding-left:5px}
+  .um-ov-punto{
+    position:relative; flex:none; width:12px; height:12px; padding:0; border-radius:50%; border:2px solid #fff8e8; background:var(--pc);
+    cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.45); transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .um-ov-punto::before{content:""; position:absolute; inset:-5px; border-radius:50%}
+  .um-ov-punto:hover,.um-ov-punto:focus-visible{transform:scale(1.4); z-index:2; outline:none; box-shadow:0 0 0 2px #fff8e8,0 0 0 4px var(--pc)}
+  .um-ov-punto.is-vuelve{border-color:#f6d697}
+  .um-ov-punto.is-leida{background:#fff8e8; border-color:var(--pc); box-shadow:inset 0 0 0 2px var(--pc)}
+  .um-ov-punto.is-sig{box-shadow:0 0 0 2px #f3cf86,0 0 0 5px rgba(243,207,134,.3); animation:umLatidoPunto 2.8s ease-in-out infinite}
+  .um-ov-punto.is-abierto{transform:scale(1.35); box-shadow:0 0 0 2px #fff8ea,0 0 0 4px var(--pc)}
+  .um-ov-vacia{font-size:9px; line-height:1; color:var(--wm-soft); opacity:.75}
+  .um-viajero{
+    position:absolute; left:0; top:0; z-index:6; width:16px; height:16px; border-radius:50%; pointer-events:none; opacity:0;
+    background:#fff0c4; box-shadow:0 0 0 4px rgba(255,216,140,.28),0 0 16px 5px rgba(255,203,106,.75);
+    will-change:transform;
+  }
+  .um-viajero.is-visible{opacity:1}
+
+  /* ---------------- Ficha ---------------- */
+  .um-ficha{
+    position:absolute; top:0; right:0; bottom:0; z-index:30; width:min(390px,88%); padding:18px 20px 20px; overflow-y:auto;
+    background:#fbf6ea; color:var(--ink); border-left:1px solid var(--line); box-shadow:-20px 0 44px -22px rgba(0,0,0,.65);
+    transform:translateX(104%); opacity:0; visibility:hidden; pointer-events:none;
+    transition:transform .38s cubic-bezier(.22,.8,.2,1),opacity .28s ease,visibility 0s linear .38s; scrollbar-width:thin;
+  }
+  .um-ficha.is-abierta{transform:translateX(0); opacity:1; visibility:visible; pointer-events:auto; transition:transform .38s cubic-bezier(.22,.8,.2,1),opacity .28s ease,visibility 0s linear 0s}
+  .um-ficha-cab{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:7px}
+  .um-ficha-k{display:inline-flex; align-items:center; flex-wrap:wrap; gap:5px; margin:4px 0 0; font-size:10px; font-weight:800; letter-spacing:.075em; text-transform:uppercase; color:var(--muted); line-height:1.45}
+  .um-ficha-k i{width:9px; height:9px; flex:none; border-radius:50%; background:var(--pc,#888)}
+  .um-ficha-cerrar{flex:none; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); font-size:21px; line-height:1; cursor:pointer}
+  .um-ficha-cerrar:hover{background:#f1eadc; border-color:#b5ad9c}
+  .um-ficha h2{margin:0; font-family:var(--serif); font-size:27px; font-weight:600; line-height:1.07; letter-spacing:-.012em; color:var(--ink); text-wrap:balance; outline:none}
+  .um-ficha-autor{margin:7px 0 0; font-size:13px; font-weight:600; color:#43483f}
+  .um-ficha-datos{display:flex; flex-wrap:wrap; gap:5px 6px; margin:12px 0 0}
+  .um-ficha-datos span{display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:999px; padding:3px 8px; background:#fffdf7; font-size:10.5px; font-weight:600; color:#454a41; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .um-ficha-datos b{color:var(--ink); font-weight:800}
+  .um-ficha-leer{
+    display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:14px 0 0; padding:10px 13px;
+    border:1px solid #1f1e1a; border-radius:11px; background:#1f1e1a; color:#fbf1dc; font-size:13px; font-weight:700; cursor:pointer;
+    transition:background .18s ease,border-color .18s ease,color .18s ease;
+  }
+  .um-ficha-leer:hover{background:#30312a; border-color:#30312a}
+  .um-ficha-check{width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; border:1.5px solid currentColor; font-size:11px; font-weight:800; line-height:1}
+  .um-ficha-leer.is-leida{background:#e4efe0; border-color:#5a8c61; color:#254d2e}
+  .um-ficha-leer.is-leida .um-ficha-check{background:#356b43; border-color:#356b43; color:#fff}
+  .um-ficha-pista{margin:7px 0 0; font-size:10.5px; line-height:1.35; color:var(--muted)}
+  .um-ficha-bloques{display:flex; flex-direction:column; gap:12px; margin-top:15px; padding-top:13px; border-top:1px solid var(--line)}
+  .um-ficha-bloques h3,.um-ficha-vuelve h3{margin:0 0 4px; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .um-ficha-bloques p{margin:0; font-size:12.5px; line-height:1.45; color:#41463d}
+  .um-ficha-vuelve{margin-top:13px; padding:11px 12px 12px; border:1px solid #e2cfa5; border-radius:11px; background:#f9f0dc}
+  .um-ficha-vuelve p{margin:0 0 7px; font-size:12px; color:#41463d}
+  .um-ficha-sems{display:flex; flex-wrap:wrap; gap:6px}
+  .um-ficha-sems button{border:1px solid #d2b780; border-radius:999px; background:#fffaf0; color:#5c3a08; padding:4px 9px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap}
+  .um-ficha-sems button:hover{background:#fff; border-color:#a98545}
+  .um-ficha-nav{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:15px}
+  .um-ficha-nav button{border:1px solid var(--line); border-radius:10px; background:#fff; color:#454a41; padding:7px 9px; font-size:11.5px; font-weight:700; cursor:pointer; text-align:center}
+  .um-ficha-nav button:hover:not(:disabled){border-color:#aeb4a6; background:#fffdf7}
+  .um-ficha-nav button:disabled{opacity:.35; cursor:default}
+
+  /* ---------------- Pie ---------------- */
+  .um-pie{
+    position:relative; z-index:40; flex:none; display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px;
+    padding:7px 16px 8px; background:linear-gradient(180deg,#1b130e,#140e0b); border-top:2px solid #b68a4a; color:#f3e7d2;
+  }
+  .um-hud{margin:0; font-size:10.5px; font-weight:700; line-height:1.35; color:#f5e8d1; font-variant-numeric:tabular-nums}
+  .um-hud span{color:#c9b391; font-weight:500}
+  .um-siguiente{display:flex; align-items:center; gap:6px; flex:1 1 220px; min-width:0; margin:0; font-size:10.5px; color:#c9b391}
+  .um-siguiente-k{flex:none; font-size:8.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#e5bd7e}
+  .um-siguiente b{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--serif); font-size:13px; font-weight:600; color:#fbf0da}
+  .um-progreso{display:flex; align-items:center; gap:8px; flex:none; margin-left:auto}
+  .um-progreso-txt{font-size:10px; font-weight:700; color:#d6c2a0; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .um-progreso-barra{width:92px; height:6px; flex:none; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden}
+  .um-progreso-barra i{display:block; width:0; height:100%; border-radius:99px; background:#f0c777; transition:width .35s ease}
+  .um-aviso{position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+
+  /* ---------------- Animaciones ---------------- */
+  .um-arte .um-giro{transform-box:fill-box; transform-origin:center; animation:umGiro 170s linear infinite}
+  .um-arte .um-giro--rev{animation-direction:reverse; animation-duration:240s}
+  .um-arte .um-nube{animation:umDeriva 21s ease-in-out infinite alternate}
+  .um-arte .um-nube--2{animation-duration:30s; animation-delay:-7s}
+  .um-arte .um-onda{animation:umDeriva 27s ease-in-out infinite alternate; animation-delay:-8s}
+  .um-arte .um-estrella{animation:umTitila 4.2s ease-in-out infinite}
+  .um-arte .um-fugaz{animation:umFugaz 7.5s ease-in infinite}
+  .um-app.is-pausado *,.um-app.is-pausado *::before,.um-app.is-pausado *::after{animation-play-state:paused!important}
+  @keyframes umGiro{to{transform:rotate(360deg)}}
+  @keyframes umDeriva{0%{transform:translateX(-16px)}100%{transform:translateX(16px)}}
+  @keyframes umTitila{0%,100%{opacity:.28}50%{opacity:1}}
+  @keyframes umFlujo{to{stroke-dashoffset:-32}}
+  @keyframes umLatido{0%,100%{box-shadow:0 0 0 4px rgba(243,207,135,.75),0 0 0 8px rgba(243,207,135,.2),0 4px 8px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 4px rgba(243,207,135,.9),0 0 0 11px rgba(243,207,135,.34),0 4px 8px rgba(0,0,0,.4)}}
+  @keyframes umLatidoPunto{0%,100%{box-shadow:0 0 0 2px #f3cf86,0 0 0 4px rgba(243,207,134,.22)}50%{box-shadow:0 0 0 2px #f3cf86,0 0 0 8px rgba(243,207,134,.36)}}
+  @keyframes umFugaz{0%,72%{transform:translate(0,0); opacity:0}76%{opacity:.85}86%,100%{transform:translate(150px,58px); opacity:0}}
+
+  /* ---------------- Adaptación por ancho del recuadro ---------------- */
+  @container um (max-width: 980px){
+    .um-barra{gap:7px 12px; padding:8px 12px 9px}
+    .um-marca h1{font-size:20px}
+    .um-mundo-actual{padding-left:11px}
+    .um-filtros{flex-basis:100%; order:4}
+    .um-controles{margin-left:auto}
+    .um-fase{grid-template-columns:74px minmax(0,1fr); padding-right:16px}
+    .um-fase[data-lado="der"]{grid-template-columns:minmax(0,1fr) 74px; padding-left:16px}
+    .um-mundo-cab{padding-left:58px; padding-right:16px}
+    .um-sello{width:52px; height:52px}
+    .um-sello span{font-size:19px}
+    .um-via{grid-template-columns:96px minmax(0,1fr)}
+    .um-terraza{padding-right:7px; padding-bottom:9px}
+    .um-titulo{font-size:13.5px}
+    .um-ov-cab .m{font-size:9.5px}
+    .um-isla{padding-left:44px}
+    .um-ov-sello{width:38px; height:38px}
+    .um-ov-sello span{font-size:14px}
+  }
+  @container um (max-width: 760px){
+    .um-barra{padding:8px 10px 8px; gap:6px 8px}
+    .um-logo{width:27px; height:27px}
+    .um-logo svg{width:20px; height:20px}
+    .um-marca h1{font-size:19px}
+    .um-mundo-actual{border-left:0; padding-left:0; margin-left:auto}
+    .um-mundo-actual b{font-size:13px}
+    .um-mundo-actual small{font-size:8.5px}
+    .um-filtros{flex-basis:100%; order:4; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+    .um-filtros::-webkit-scrollbar{display:none}
+    .um-chip{font-size:10.5px; padding:4px 8px}
+    .um-controles{gap:4px; order:3}
+    .um-ctrl{min-width:29px; height:29px; padding:0 7px; font-size:10.5px}
+    .um-ctrl--texto{padding:0 8px}
+    .um-escena{--um-mobile:1}
+    .um-mundo-cab{padding:18px 12px 9px 46px}
+    .um-cartel{max-width:100%; padding:9px 14px 10px 15px; border-radius:4px 14px 14px 14px}
+    .um-cartel h2{font-size:26px}
+    .um-fase{grid-template-columns:46px minmax(0,1fr); column-gap:5px; padding:10px 8px 2px 0}
+    .um-fase[data-lado="der"]{grid-template-columns:minmax(0,1fr) 46px; padding:10px 0 2px 8px}
+    .um-sello{width:38px; height:38px; padding:3px}
+    .um-sello span{font-size:14.5px}
+    .um-hito-pie{font-size:7.5px; letter-spacing:.06em}
+    .um-terraza{padding:0 4px 8px 0; filter:drop-shadow(5px 6px 0 var(--wm-sombra)) drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+    .um-fase[data-lado="der"] .um-terraza{padding:0 0 8px 4px}
+    .um-terraza-cara{padding:8px 8px 9px; clip-path:polygon(14px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 14px)}
+    .um-fase[data-lado="der"] .um-terraza-cara{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,10px 100%,0 calc(100% - 10px))}
+    .um-fase-cab{flex-wrap:wrap; gap:4px 8px; padding:0 1px 6px}
+    .um-fase h3{font-size:21px}
+    .um-fase-datos{justify-content:flex-start; padding-top:0}
+    .um-fase-datos span{padding:2px 6px; font-size:9px}
+    .um-vias{gap:6px}
+    .um-via{grid-template-columns:1fr; gap:3px}
+    .um-via-cab{padding:3px 7px; border-radius:8px}
+    .um-via-ico{width:18px; height:18px; font-size:8.5px; border-radius:6px}
+    .um-via-nom{font-size:10.5px}
+    .um-via-pista{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:7px; padding:0 2px}
+    .um-via-pista::before,.um-via-pista::after{display:none}
+    .um-libro{max-width:none}
+    .um-parada{display:none}
+    .um-vacia{grid-column:1/-1; padding:6px 8px; font-size:9.5px}
+    .um-vacia::before{width:7px; height:7px}
+    .um-titulo{font-size:12.5px; -webkit-line-clamp:4}
+    .um-puerta{padding:2px 10px 3px; min-height:78px}
+    .um-puerta-caja{padding:7px 10px; gap:5px 8px; border-radius:11px}
+    .um-puerta-k{font-size:13px}
+    .um-puerta-t{font-size:10px; flex-basis:130px}
+    .um-puerta-ir{font-size:10px; padding:4px 9px}
+    .um-final{padding:10px 12px 26px}
+    .um-final-caja{padding:11px 13px 13px}
+    .um-final h2{font-size:22px}
+    .um-ficha{left:0; right:0; top:auto; bottom:0; width:auto; max-height:80%; padding:20px 15px 16px; border-left:0; border-top:1px solid var(--line); border-radius:18px 18px 0 0; transform:translateY(105%); box-shadow:0 -16px 38px -14px rgba(0,0,0,.5)}
+    .um-ficha.is-abierta{transform:translateY(0)}
+    .um-ficha::before{content:""; display:block; width:40px; height:4px; margin:-9px auto 10px; border-radius:99px; background:#cfc7b6}
+    .um-ficha h2{font-size:23px}
+    .um-pie{padding:6px 10px 7px; gap:4px 10px}
+    .um-hud{flex:1 1 100%; font-size:9.5px}
+    .um-siguiente{flex:1 1 100%; order:3; font-size:9.5px}
+    .um-progreso{flex:1 1 100%; order:4; margin-left:0}
+    .um-progreso-barra{flex:1; width:auto}
+    .um-mundo-mapa{padding:6px 8px 8px}
+    .um-ov-cab{padding:0 2px 5px}
+    .um-ov-cab h2{font-size:20px}
+    .um-ov-cab .m{display:none}
+    .um-ov-fases{grid-template-columns:1fr; gap:5px; padding-right:2px}
+    .um-isla{padding-left:42px}
+    .um-isla:nth-child(even){margin-top:0}
+    .um-isla-cara{padding:5px 8px 6px 10px; clip-path:polygon(12px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 12px)}
+    .um-isla-caja::before{inset:4px -6px -6px 6px; clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+    .um-ov-sello{width:34px; height:34px; padding:3px}
+    .um-ov-sello span{font-size:12.5px}
+    .um-ov-cab-btn{padding-bottom:1px}
+    .um-ov-cab-btn b{font-size:10px}
+    .um-ov-cab-btn span{font-size:8.5px}
+    .um-ov-cab-btn em{display:none}
+    .um-ov-via{height:11px}
+    .um-ov-via-ico{font-size:7.5px; width:11px}
+    .um-ov-linea{left:15px; height:3px; margin-top:-1.5px}
+    .um-ov-puntos{gap:16px; padding-left:4px}
+    .um-ov-punto{width:11px; height:11px}
+    .um-ov-punto::before{inset:-4px}
+  }
+  @container um (max-width: 420px){
+    .um-marca h1{font-size:18px}
+    .um-mundo-actual{flex:1 1 100%; order:2; justify-content:flex-start}
+    .um-controls,.um-controles{order:3; margin-left:auto}
+    .um-filtros{order:4}
+    .um-chip em{display:none}
+    .um-via-pista{grid-template-columns:repeat(auto-fit,minmax(102px,1fr))}
+    .um-ctrl--texto{padding:0 7px; font-size:9.5px}
+    .um-sello-mini--sig{display:none}
+    .um-libro.is-sig .um-sello-mini--sig{display:none}
+    .um-libro.is-leida .um-sello-mini--leida{display:inline-block}
+    .um-fase-cab{flex-direction:column; align-items:flex-start}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html,body{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .um-viajero{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="um-app" id="umApp" data-modo="detalle" data-filtro="all" data-mundo="basico">
+  <header class="um-barra">
+    <div class="um-marca">
+      <span class="um-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 23 14 11l4 6 2.5-3L24 23Z" fill="currentColor"/><circle cx="21.5" cy="9.5" r="2.2" fill="currentColor"/></svg></span>
+      <div class="um-marca-txt"><span class="um-kicker">Mapa de niveles</span><h1>Ocho umbrales</h1></div>
+    </div>
+    <div class="um-mundo-actual" id="umMundoActual" data-mundo="basico">
+      <i class="um-mundo-dot" aria-hidden="true"></i>
+      <div><b id="umMundoNombre">Mundo I · El taller</b><small id="umMundoSub">Nivel Básico · Fase 1 de 8</small></div>
+    </div>
+    <div class="um-filtros" id="umFiltros" role="group" aria-label="Filtrar por componente"></div>
+    <div class="um-controles" role="group" aria-label="Zoom y animación del mapa">
+      <button type="button" class="um-ctrl" data-um-ctrl="out" aria-label="Alejar: vista general de los ocho niveles" title="Alejar · vista general"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
+      <button type="button" class="um-ctrl" data-um-ctrl="in" aria-label="Acercar: ver la fase en detalle aplanado" title="Acercar · detalle" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+      <button type="button" class="um-ctrl um-ctrl--texto" data-um-ctrl="general" aria-pressed="false" title="Vista general de la ruta">Vista general</button>
+      <button type="button" class="um-ctrl" data-um-ctrl="pausa" aria-pressed="false" aria-label="Pausar animación" title="Pausar animación"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="um-ico-pausa" d="M5.2 3.5v9M10.8 3.5v9"/><path class="um-ico-play" d="M5.5 3.4 12.2 8l-6.7 4.6z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+  </header>
+
+  <div class="um-escena" id="umEscena">
+    <div class="um-capa um-capa--detalle" id="umCapaDetalle">
+      <div class="um-clip" id="umClip" tabindex="0" role="region" aria-label="Recorrido de los ocho semestres. Desliza hacia abajo para avanzar de fase; cada libro se abre con Enter.">
+        <div class="um-lienzo" id="umLienzo"><p style="padding:24px;color:#fbf1dc">Cargando la ruta…</p></div>
+      </div>
+      <div class="um-sombra um-sombra--sup" aria-hidden="true"></div>
+      <div class="um-sombra um-sombra--inf" aria-hidden="true"></div>
+    </div>
+    <div class="um-capa um-capa--general" id="umCapaGeneral" aria-hidden="true">
+      <div class="um-ov" id="umOv"><div class="um-ov-lienzo" id="umMapaGeneral"><p style="padding:24px;color:#fbf1dc">Cargando la vista general…</p></div></div>
+    </div>
+    <aside class="um-ficha" id="umFicha" role="dialog" aria-modal="false" aria-labelledby="umFichaTitulo" aria-hidden="true"></aside>
+  </div>
+
+  <footer class="um-pie">
+    <p class="um-hud" id="umHud">Cargando…</p>
+    <p class="um-siguiente"><span class="um-siguiente-k">Siguiente parada</span><b id="umSiguiente"></b></p>
+    <div class="um-progreso">
+      <span class="um-progreso-txt" id="umProgresoTxt"></span>
+      <span class="um-progreso-barra" aria-hidden="true"><i id="umProgresoBar"></i></span>
+    </div>
+  </footer>
+  <span class="um-aviso" id="umAviso" aria-live="polite"></span>
+</div>
+
+<script id="um-datos" type="application/json">{"semestres":[{"id":1,"nivel":"Básico","paginas":314,"paginas_semana":20,"semanas":16,"carga_declarada":452,"paginas_semana_declarada":28,"archivo":"semestre-1.json","libros":[{"id":"s1-0","titulo":"Manual de Formación Básica MatPol","autor":"Mariano Utin","pilar":"filosofia","paginas":50,"rango":"","modalidad":"Troncal","detalle":"Prólogo; «Lo básico para empezar»; «¿Qué es el materialismo político?»; «Ontología del MatPol»; «Acerca de la alienación»","objetivo":"Entrar en el vocabulario del materialismo político y entender por qué se supera el liberalismo y el idealismo (Dec. 2 y 4)."},{"id":"s1-1","titulo":"Tres fuentes y tres partes integrantes del marxismo","autor":"V. I. Lenin","pilar":"filosofia","paginas":12,"rango":"1–12","modalidad":"Transversal · Lenin","detalle":"Libro completo.","objetivo":"Ubicar las tres fuentes y partes integrantes del marxismo: base del materialismo histórico que fundamenta la Vanguardia (Dec. 2)."},{"id":"s1-la-politica-en-100-preguntas","titulo":"La política en 100 preguntas","autor":"Santiago Javier Armesilla","pilar":"politologia","paginas":85,"rango":"","modalidad":"Troncal","detalle":"Partes I–IV (preguntas 1–34)","objetivo":"Categorías de la politología (sociedad política, Estado, imperio) para pensar la política sin ideologismos (Dec. 2)."},{"id":"s1-3","titulo":"Manifiesto comunista","autor":"Karl Marx y Friedrich Engels","pilar":"politologia","paginas":45,"rango":"1–45","modalidad":"Troncal","detalle":"Libro completo.","objetivo":"Punto de partida del comunismo organizado; distinguir izquierda definida de «izquierda indefinida» (Dec. 4 y 8)."},{"id":"s1-5","titulo":"Historia de Colombia contemporánea","autor":"Ricardo Arias","pilar":"historia","paginas":68,"rango":"19–86","modalidad":"Troncal","detalle":"Introducción y cap. 1 «Los años del cambio» (pp. 19–86)","objetivo":"Situar la historia contemporánea de la nación política colombiana, base para defender su unidad territorial (Dec. 3)."},{"id":"s1-manual-de-economia-politica","titulo":"Manual de Economía Política","autor":"","pilar":"economia","paginas":54,"rango":"11–64","modalidad":"Transversal · El Capital","detalle":"Sección 1.ª, caps. I–III: comunidad primitiva, esclavismo y feudalismo (pp. 11–64)","objetivo":"Propedéutica de El Capital: modos de producción previos al capitalismo (Dec. 6 y 9)."}]},{"id":2,"nivel":"Básico","paginas":405,"paginas_semana":25,"semanas":16,"carga_declarada":467,"paginas_semana_declarada":29,"archivo":"semestre-2.json","libros":[{"id":"s2-0","titulo":"Manual de Formación Básica MatPol","autor":"Mariano Utin","pilar":"filosofia","paginas":45,"rango":"","modalidad":"Troncal","detalle":"Secciones 2 «La economía como política», 3 «Espacio antropológico» y 4 «El Estado»","objetivo":"Comprender economía y Estado como política real; base de la crítica a la democracia liberal (Dec. 2, 4 y 5)."},{"id":"s2-2","titulo":"Del socialismo utópico al socialismo científico","autor":"Friedrich Engels","pilar":"filosofia","paginas":80,"rango":"1–80","modalidad":"Troncal","detalle":"Libro completo.","objetivo":"Distinguir socialismo utópico y científico; descartar el moralismo y el reformismo (Dec. 8)."},{"id":"s2-3","titulo":"La política en 100 preguntas","autor":"Santiago Javier Armesilla","pilar":"politologia","paginas":45,"rango":"","modalidad":"Troncal","detalle":"Partes V–VI (preguntas 35–50)","objetivo":"Cuerpo de la sociedad política y tipología de regímenes (Dec. 2 y 5)."},{"id":"s2-4","titulo":"Historia de Colombia contemporánea","autor":"Ricardo Arias","pilar":"historia","paginas":86,"rango":"87–172","modalidad":"Troncal","detalle":"Cap. 2 «La revolución en marcha…» y cap. 3 «La Violencia» (pp. 87–172)","objetivo":"Entender la polarización, la violencia y el papel de las clases en la Colombia del siglo XX (Dec. 5 y 6)."},{"id":"s2-5","titulo":"La economía en 100 preguntas","autor":"Santiago Javier Armesilla","pilar":"economia","paginas":96,"rango":"","modalidad":"Troncal","detalle":"Preguntas 61–100","objetivo":"Completar el vocabulario económico: mercado, dinero, Estado y ciclos (Dec. 5 y 9)."},{"id":"s2-manual-de-economia-politica","titulo":"Manual de Economía Política","autor":"","pilar":"economia","paginas":53,"rango":"65–117","modalidad":"Transversal · El Capital","detalle":"Sección 2.ª A, caps. IV–VII: mercancía, dinero, plusvalía (pp. 65–117)","objetivo":"Propedéutica de El Capital: mercancía, plusvalía y ley económica fundamental (Dec. 5)."}]},{"id":3,"nivel":"Básico","paginas":301,"paginas_semana":19,"semanas":16,"carga_declarada":355,"paginas_semana_declarada":22,"archivo":"semestre-3.json","libros":[{"id":"s3-0","titulo":"Manual de Formación Básica MatPol","autor":"Mariano Utin","pilar":"filosofia","paginas":50,"rango":"","modalidad":"Troncal","detalle":"Secciones 5 «Modelo canónico de Estado. Capas y ramas», 6 «Origen del Estado» y 7 «Orígenes del capitalismo»","objetivo":"Aprender el modelo de capas y ramas del poder político y el origen del capitalismo (Dec. 2 y 5)."},{"id":"s3-1","titulo":"Tesis sobre Feuerbach","autor":"Karl Marx","pilar":"filosofia","paginas":5,"rango":"1–5","modalidad":"Troncal","detalle":"Libro completo.","objetivo":"Fijar la tesis materialista de la práctica frente al idealismo y el contemplativismo (Dec. 4)."},{"id":"s3-2","titulo":"Obras escogidas","autor":"J. V. Stalin","pilar":"politologia","paginas":41,"rango":"54–94","modalidad":"Transversal · Stalin","detalle":"«Los fundamentos del leninismo» (pp. 54–94)","objetivo":"Método, dictadura del proletariado, partido y estrategia: primer contacto con las Obras escogidas (Dec. 1 y 5)."},{"id":"s3-3","titulo":"Socialismo y anarquismo","autor":"V. I. Lenin","pilar":"politologia","paginas":40,"rango":"1–40","modalidad":"Transversal · Lenin","detalle":"Libro completo.","objetivo":"Distinguir marxismo-leninismo de anarquismo y espontaneísmo (Dec. 1 y 4)."},{"id":"s3-5","titulo":"Crítica del programa de Gotha","autor":"Karl Marx","pilar":"economia","paginas":55,"rango":"1–55","modalidad":"Troncal","detalle":"Libro completo.","objetivo":"Primera lectura de Marx sobre Estado de transición, trabajo y distribución (Dec. 5 y 6)."},{"id":"s3-6","titulo":"Lo que América le debe a España","autor":"Marcelo Gullo Omodeo","pilar":"historia","paginas":110,"rango":"","modalidad":"Troncal","detalle":"«La falsa historia es el origen de la falsa política» y caps. 1–3","objetivo":"Introducir la doble lucha contra la Leyenda Negra y la unidad histórica de la Hispanidad (Dec. 5 y 7)."}]},{"id":4,"nivel":"Básico","paginas":304,"paginas_semana":19,"semanas":16,"carga_declarada":402,"paginas_semana_declarada":25,"archivo":"semestre-4.json","libros":[{"id":"s4-0","titulo":"La cuestión judía","autor":"Karl Marx","pilar":"filosofia","paginas":55,"rango":"1–55","modalidad":"Troncal","detalle":"Libro completo.","objetivo":"Contrastar emancipación política (derechos liberales) y emancipación humana (Dec. 4)."},{"id":"s4-1","titulo":"Obras escogidas","autor":"J. V. Stalin","pilar":"politologia","paginas":27,"rango":"20–46","modalidad":"Transversal · Stalin","detalle":"«El marxismo y la cuestión nacional» (pp. 20–46)","objetivo":"Concepto de nación política frente al separatismo y la «autonomía cultural-nacional» (Dec. 3 y 7)."},{"id":"s4-2","titulo":"Iberofonía y socialismo","autor":"Santiago Armesilla","pilar":"politologia","paginas":92,"rango":"67–158","modalidad":"Troncal","detalle":"Cap. III y IV (pp. 67–158)","objetivo":"Modernidad que derrotó a la Iberofonía y socialismo como vía de reconstrucción (Dec. 2, 3 y 5)."},{"id":"s4-4","titulo":"Lo que América le debe a España","autor":"Marcelo Gullo Omodeo","pilar":"historia","paginas":130,"rango":"","modalidad":"Troncal","detalle":"Caps. 4–7 y «Epílogo»","objetivo":"Legado cultural y político de España en América; desmontar la hispanofobia (Dec. 5 y 7)."},{"id":"s4-6","titulo":"Diccionario filosófico marxista","autor":"Edición de 1946","pilar":"filosofia","paginas":0,"rango":"","modalidad":"Consulta","detalle":"Consulta permanente (glosario)","objetivo":"Glosario marxista de apoyo; no cuenta en la carga obligatoria."}]},{"id":5,"nivel":"Intermedio","paginas":421,"paginas_semana":26,"semanas":16,"carga_declarada":421,"paginas_semana_declarada":26,"archivo":"semestre-5.json","libros":[{"id":"s5-0","titulo":"Qué hacer","autor":"V. I. Lenin","pilar":"politologia","paginas":135,"rango":"","modalidad":"Transversal · Lenin","detalle":"Caps. I–III","objetivo":"Partido de vanguardia, conciencia y política tradeunionista frente a la socialdemócrata (Dec. 1 y 8)."},{"id":"s5-1","titulo":"La ideología alemana","autor":"Karl Marx y Friedrich Engels","pilar":"filosofia","paginas":95,"rango":"","modalidad":"Troncal","detalle":"Cap. I «Feuerbach. Oposición entre las concepciones materialista e idealista»","objetivo":"Fundamento del materialismo histórico y crítica a los idealismos (Dec. 2 y 4)."},{"id":"s5-2","titulo":"Nada por lo que pedir perdón","autor":"Marcelo Gullo Omodeo","pilar":"historia","paginas":130,"rango":"","modalidad":"Troncal","detalle":"Prólogo, Introducción y caps. 1–4","objetivo":"Responder a la Leyenda Negra hispanófoba con argumento histórico (Dec. 5)."},{"id":"s5-3","titulo":"Manual de Economía Política","autor":"","pilar":"economia","paginas":61,"rango":"118–178","modalidad":"Transversal · El Capital","detalle":"Sección 2.ª A, caps. VIII–XII: salario, acumulación, ciclo, ganancia, crédito (pp. 118–178)","objetivo":"Salario, acumulación y ganancia media como base del control obrero del excedente (Dec. 5 y 6)."}]},{"id":6,"nivel":"Intermedio","paginas":457,"paginas_semana":29,"semanas":16,"carga_declarada":457,"paginas_semana_declarada":29,"archivo":"semestre-6.json","libros":[{"id":"s6-0","titulo":"Qué hacer","autor":"V. I. Lenin","pilar":"politologia","paginas":85,"rango":"","modalidad":"Transversal · Lenin","detalle":"Caps. IV–V y Conclusión","objetivo":"Organización de revolucionarios y órgano político nacional; centralismo democrático (Dec. 1 y 6)."},{"id":"s6-1","titulo":"Panfleto contra la democracia realmente existente","autor":"Gustavo Bueno","pilar":"politologia","paginas":70,"rango":"15–84","modalidad":"Transversal · Bueno/MatPol","detalle":"Preludio, cap. I y cap. II (pp. 15–84)","objetivo":"Crítica a la «democracia realmente existente» y al fundamentalismo democrático (Dec. 4 y 5)."},{"id":"s6-2","titulo":"Obras escogidas","autor":"J. V. Stalin","pilar":"politologia","paginas":28,"rango":"121–148","modalidad":"Transversal · Stalin","detalle":"«Cuestiones del leninismo» (pp. 121–148)","objetivo":"Revolución proletaria, partido y edificación socialista en un solo país (Dec. 1 y 5)."},{"id":"s6-3","titulo":"El Capital, tomo I","autor":"Karl Marx","pilar":"economia","paginas":70,"rango":"","modalidad":"Transversal · El Capital","detalle":"Sección 3.ª, cap. 8 «La jornada de trabajo»","objetivo":"Sección histórico-política de El Capital: la lucha obrera por la jornada (Dec. 6)."},{"id":"s6-4","titulo":"Nada por lo que pedir perdón","autor":"Marcelo Gullo Omodeo","pilar":"historia","paginas":130,"rango":"","modalidad":"Troncal","detalle":"Caps. 5–8","objetivo":"Desmontar los imperios «jueces» (Inglaterra, Holanda, EE. UU.) y su esclavismo (Dec. 3 y 5)."},{"id":"s6-5","titulo":"Historia de Colombia contemporánea","autor":"Ricardo Arias","pilar":"historia","paginas":74,"rango":"173–246","modalidad":"Troncal","detalle":"Cap. 4 «Del Frente Nacional a la Constitución de 1991» (pp. 173–246)","objetivo":"Conflicto armado y régimen político colombiano desde la dictadura de la burguesía (Dec. 3 y 5)."}]},{"id":7,"nivel":"Intermedio","paginas":486,"paginas_semana":30,"semanas":16,"carga_declarada":486,"paginas_semana_declarada":30,"archivo":"semestre-7.json","libros":[{"id":"s7-0","titulo":"La enfermedad infantil del izquierdismo","autor":"V. I. Lenin","pilar":"politologia","paginas":130,"rango":"1–130","modalidad":"Transversal · Lenin","detalle":"Libro completo.","objetivo":"Disciplina, compromisos tácticos y crítica al izquierdismo (Dec. 1 y 8)."},{"id":"s7-1","titulo":"El mito de la izquierda","autor":"Gustavo Bueno","pilar":"politologia","paginas":20,"rango":"","modalidad":"Transversal · Bueno/MatPol","detalle":"Nota al lector y Preludio «Las izquierdas y el mito de la unidad de la izquierda»","objetivo":"Fundamentar por qué es imposible la unidad de la izquierda (Dec. 4 y 8)."},{"id":"s7-2","titulo":"Dialéctica de la naturaleza","autor":"Friedrich Engels","pilar":"filosofia","paginas":25,"rango":"","modalidad":"Troncal","detalle":"«Introducción»","objetivo":"Relación entre materialismo y ciencias realmente existentes (Dec. 2 y 9)."},{"id":"s7-3","titulo":"El Capital, tomo I","autor":"Karl Marx","pilar":"economia","paginas":110,"rango":"","modalidad":"Transversal · El Capital","detalle":"Sección 4.ª, cap. 13 «Maquinaria y gran industria»","objetivo":"Fuerzas productivas, maquinaria y proletariado; desarrollo tecnocientífico sin tecnocracia (Dec. 9)."},{"id":"s7-4","titulo":"Historia de Colombia contemporánea","autor":"Ricardo Arias","pilar":"historia","paginas":42,"rango":"247–288","modalidad":"Troncal","detalle":"Cap. 5 «La Constitución de 1991 y su legado» y «Consideraciones finales» (pp. 247–288)","objetivo":"Cerrar el panorama histórico colombiano contemporáneo (Dec. 3)."},{"id":"s7-5","titulo":"Iberofonía y socialismo","autor":"Santiago Armesilla","pilar":"politologia","paginas":34,"rango":"159–192","modalidad":"Troncal","detalle":"Cap. V, VI y Epílogo (pp. 159–192)","objetivo":"Geopolítica de la Iberofonía y universalismo iberófono contra la globalización (Dec. 2, 3 y 4)."},{"id":"s7-6","titulo":"La política en 100 preguntas","autor":"Santiago Javier Armesilla","pilar":"politologia","paginas":125,"rango":"","modalidad":"Troncal","detalle":"Partes VII en adelante (preguntas 51–100)","objetivo":"Comparación entre sociedades políticas, imperios y relaciones internacionales (Dec. 3 y 10)."}]},{"id":8,"nivel":"Intermedio","paginas":407,"paginas_semana":25,"semanas":16,"carga_declarada":407,"paginas_semana_declarada":25,"archivo":"semestre-8.json","libros":[{"id":"s8-0","titulo":"Imperialismo, fase superior del capitalismo","autor":"V. I. Lenin","pilar":"politologia","paginas":130,"rango":"1–130","modalidad":"Transversal · Lenin","detalle":"Libro completo.","objetivo":"Imperialismo angloestadounidense y capital financiero (Dec. 3 y 4)."},{"id":"s8-1","titulo":"El Capital, tomo I","autor":"Karl Marx","pilar":"economia","paginas":65,"rango":"","modalidad":"Transversal · El Capital","detalle":"Sección 8.ª, caps. 24 «La llamada acumulación originaria» y 25 «Teoría moderna de la colonización»","objetivo":"Origen violento del capitalismo y colonización: sección histórica de El Capital (Dec. 5)."},{"id":"s8-2","titulo":"Manual de Economía Política","autor":"","pilar":"economia","paginas":42,"rango":"179–220","modalidad":"Transversal · El Capital","detalle":"Sección 2.ª A, caps. XIII–XVI: renta del suelo, renta nacional, reproducción y crisis (pp. 179–220)","objetivo":"Reproducción del capital social y crisis; cierre de la propedéutica económica (Dec. 5 y 9)."},{"id":"s8-3","titulo":"Nada por lo que pedir perdón","autor":"Marcelo Gullo Omodeo","pilar":"historia","paginas":100,"rango":"","modalidad":"Troncal","detalle":"Caps. 9–11 y «Epílogo»","objetivo":"Cierre de la unidad histórica: Foro de São Paulo, España y «no hay patria sin historia» (Dec. 3 y 5)."},{"id":"s8-4","titulo":"La vuelta del revés de Marx","autor":"Santiago Armesilla","pilar":"filosofia","paginas":70,"rango":"","modalidad":"Transversal · Bueno/MatPol","detalle":"Prólogo, Introducción y Cap. I «El materialismo político como “vuelta del revés de Marx”»","objetivo":"Ver la integración dialéctica de materialismo filosófico y materialismo histórico (Dec. 2)."}]}],"pendientes":[{"id":"pend-iberofonia-y-socialismo","titulo":"Iberofonía y socialismo","autor":"Santiago Armesilla","pilar":"politologia","paginas":58,"rango":"9–66","modalidad":"Troncal","detalle":"Cap. I y II (pp. 9–66)","objetivo":"Conocer el concepto de Iberofonía y el proyecto de Paniberismo Socialista como plataforma geopolítica (Dec. 2 y 3).","bloque_tabla":"S1"},{"id":"pend-que-es-la-ciencia","titulo":"¿Qué es la ciencia?","autor":"Gustavo Bueno","pilar":"filosofia","paginas":75,"rango":"","modalidad":"Transversal · Bueno/MatPol","detalle":"Segunda mitad del libro (archivo pendiente, ver S1)","objetivo":"Ciencia y materialismo: base para el desarrollo tecnocientífico al servicio de los trabajadores (Dec. 2 y 9).","pendiente":true,"bloque_tabla":"S2"},{"id":"pend-que-es-la-ciencia-2","titulo":"¿Qué es la ciencia?","autor":"Gustavo Bueno","pilar":"filosofia","paginas":75,"rango":"","modalidad":"Transversal · Bueno/MatPol","detalle":"Primera mitad del libro (el corte exacto por capítulos se fija al contar con el archivo). No está en el Excel ni en el Drive: hay que subirlo a la biblioteca antes de iniciar S1","objetivo":"Qué es la ciencia desde el materialismo filosófico, para ubicar el racionalismo y las ciencias realmente existentes sin caer en cientificismo (Dec. 2 y 9).","pendiente":true,"bloque_tabla":"S2"},{"id":"pend-la-economia-en-100-preguntas","titulo":"La economía en 100 preguntas","autor":"Santiago Javier Armesilla","pilar":"economia","paginas":144,"rango":"","modalidad":"Troncal","detalle":"Preguntas 1–60","objetivo":"Vocabulario económico básico para reconocer el conflicto capital-trabajo y la extracción de plusvalor (Dec. 5 y 6).","bloque_tabla":"S3"}]}</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     Ocho umbrales · propuesta independiente para el sitio
+     Datos reales incrustados (datos/semestre-*.json + pendientes no entran al mapa).
+     Avance compartido: localStorage mp-formacion-avance-v1 + postMessage con el padre.
+     ============================================================ */
+
+  var DATOS = JSON.parse(document.getElementById('um-datos').textContent);
+  var LS_KEY = 'mp-formacion-avance-v1';
+  var SEMESTRES = (DATOS.semestres || []).map(function (s) {
+    return {
+      id: +s.id, level: s.nivel || 'Sin nivel', pages: +s.paginas || 0, weekly: +s.paginas_semana || 0,
+      books: (s.libros || []).map(function (b) {
+        return {
+          id: b.id, title: b.titulo, author: b.autor || '', pillar: b.pilar, pages: +b.paginas || 0,
+          range: b.rango || '', mod: b.modalidad || '', detail: b.detalle || '', obj: b.objetivo || ''
+        };
+      })
+    };
+  });
+
+  var PILLARS = {
+    filosofia: { label: 'Filosofía', color: '#6d28d9' },
+    historia: { label: 'Historia', color: '#b45309' },
+    politologia: { label: 'Politología', color: '#be123c' },
+    economia: { label: 'Economía política', color: '#0f766e' }
+  };
+  var PILLAR_ORDER = ['filosofia', 'historia', 'politologia', 'economia'];
+  var MUNDOS = {
+    'Básico': { estilo: 'basico', romano: 'I', nombre: 'El taller' },
+    'Intermedio': { estilo: 'intermedio', romano: 'II', nombre: 'El observatorio' }
+  };
+  var MUNDOS_ALT = [
+    { estilo: 'basico', romano: 'III', nombre: 'El taller' },
+    { estilo: 'intermedio', romano: 'IV', nombre: 'El observatorio' },
+    { estilo: 'basico', romano: 'V', nombre: 'El taller' }
+  ];
+
+  var app = document.getElementById('umApp');
+  var escena = document.getElementById('umEscena');
+  var clip = document.getElementById('umClip');
+  var lienzo = document.getElementById('umLienzo');
+  var capaDetalle = document.getElementById('umCapaDetalle');
+  var capaGeneral = document.getElementById('umCapaGeneral');
+  var mapaGeneral = document.getElementById('umMapaGeneral');
+  var ov = document.getElementById('umOv');
+  var ficha = document.getElementById('umFicha');
+  var filtrosEl = document.getElementById('umFiltros');
+  var hudEl = document.getElementById('umHud');
+  var siguienteEl = document.getElementById('umSiguiente');
+  var progresoTxtEl = document.getElementById('umProgresoTxt');
+  var progresoBarEl = document.getElementById('umProgresoBar');
+  var avisoEl = document.getElementById('umAviso');
+  var mundoActualEl = document.getElementById('umMundoActual');
+  var mundoNombreEl = document.getElementById('umMundoNombre');
+  var mundoSubEl = document.getElementById('umMundoSub');
+  var btnOut = document.querySelector('[data-um-ctrl="out"]');
+  var btnIn = document.querySelector('[data-um-ctrl="in"]');
+  var btnGeneral = document.querySelector('[data-um-ctrl="general"]');
+  var btnPausa = document.querySelector('[data-um-ctrl="pausa"]');
+
+  var state = {
+    modo: 'detalle', filtro: 'all', activa: 1, seleccion: null, focoOrigen: null,
+    pausa: false, hudListo: false, iniciado: false, enSitio: false,
+    reducido: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  };
+  var M = { worlds: [], books: [], byId: {}, counts: {}, worldBySem: {}, semById: {}, titleSems: {} };
+  var done = new Set();
+  var caminos = { detalle: [], general: [], total: 0 };
+  var viajero = { raf: null, ultimo: 0, t: 0 };
+  var drawRaf = null;
+  var scrollRaf = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmt(n) { return Number(n).toLocaleString('es-CO'); }
+  function cada(lista, fn) { Array.prototype.forEach.call(lista || [], fn); }
+  function foco(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+  }
+  function visible(el) {
+    if (!el || !document.body.contains(el)) return false;
+    if (!el.getClientRects().length) return false;
+    try { return window.getComputedStyle(el).visibility !== 'hidden'; } catch (e) { return true; }
+  }
+  function focoVisible(el) {
+    if (!visible(el)) return false;
+    var capa = el.closest ? el.closest('.um-capa') : null;
+    if (capa && capa.getAttribute('aria-hidden') === 'true') return false;
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (r.bottom <= 0 || r.top >= vh) return false;
+    var c = el.closest ? el.closest('.um-clip') : null;
+    if (c) {
+      var cr = c.getBoundingClientRect();
+      if (r.bottom < cr.top + 4 || r.top > cr.bottom - 4) return false;
+    }
+    var o = el.closest ? el.closest('.um-ov') : null;
+    if (o) {
+      var or = o.getBoundingClientRect();
+      if (r.bottom < or.top + 4 || r.top > or.bottom - 4) return false;
+    }
+    return true;
+  }
+  function zafar(semilla) {
+    var x = semilla >>> 0;
+    return function () { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+  }
+  function rangoSems(w) {
+    var a = w.sems[0].id, b = w.sems[w.sems.length - 1].id;
+    return a === b ? 'S' + a : 'S' + a + '–S' + b;
+  }
+
+  /* ================= Modelo ================= */
+  function construirModelo() {
+    var byLevel = {}, titleSems = {};
+    SEMESTRES.forEach(function (s) {
+      M.semById[s.id] = s;
+      s.books.forEach(function (b) {
+        if (!titleSems[b.title]) titleSems[b.title] = [];
+        if (titleSems[b.title].indexOf(s.id) === -1) titleSems[b.title].push(s.id);
+      });
+    });
+    SEMESTRES.forEach(function (s) {
+      var level = s.level || 'Sin nivel';
+      var w = byLevel[level];
+      if (!w) {
+        var meta = MUNDOS[level] || MUNDOS_ALT[M.worlds.length % MUNDOS_ALT.length];
+        w = { level: level, nivelEtiqueta: 'Nivel ' + level, estilo: meta.estilo, romano: meta.romano, nombre: meta.nombre, sems: [], pages: 0, count: 0 };
+        byLevel[level] = w; M.worlds.push(w);
+      }
+      s.world = w;
+      w.sems.push(s); w.pages += s.pages; w.count += s.books.length;
+      M.worldBySem[s.id] = w;
+    });
+    PILLAR_ORDER.forEach(function (p) { M.counts[p] = 0; });
+    M.worlds.forEach(function (w) {
+      w.sems.forEach(function (s, si) {
+        s.lado = (si % 2 === 0) ? 'izq' : 'der';
+        PILLAR_ORDER.forEach(function (p) {
+          var list = s.books.filter(function (b) { return b.pillar === p; });
+          list.forEach(function (b) {
+            var semsDeObra = titleSems[b.title] || [s.id];
+            var other = [];
+            semsDeObra.forEach(function (sid) {
+              if (sid === s.id) return;
+              var ts = M.semById[sid];
+              if (!ts) return;
+              var target = null;
+              ts.books.forEach(function (x) { if (!target && x.title === b.title) target = x; });
+              if (target) other.push({ sem: sid, bookId: target.id });
+            });
+            var entry = { b: b, sem: s, world: w, pilar: p, idx: M.books.length, recurrent: semsDeObra.length > 1, otherSems: other };
+            M.books.push(entry); M.byId[b.id] = entry; M.counts[p] += 1;
+          });
+        });
+      });
+    });
+    M.titleSems = titleSems;
+  }
+
+  /* ================= Arte de los mundos ================= */
+  function arteBasicoDet(pref) {
+    var i, rayos = '', greca = '', tipos = '', libros = '';
+    var letras = [['M', 676, 318, -9, 52], ['P', 762, 356, 7, 42], ['T', 534, 300, 12, 38], ['A', 616, 246, -6, 34], ['L', 854, 340, 13, 38], ['C', 466, 350, -15, 40]];
+    for (i = 0; i < 28; i++) {
+      var a = i * Math.PI / 14, r1 = 190, r2 = (i % 3 === 0 ? 300 : 250);
+      rayos += '<line x1="' + (720 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (260 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (720 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (260 + Math.sin(a) * r2).toFixed(1) + '"/>';
+    }
+    for (i = -30; i < 1240; i += 86) greca += 'M' + i + ' 776h44v-22h20v44h20v-22h44';
+    letras.forEach(function (l) { tipos += '<text x="' + l[1] + '" y="' + l[2] + '" font-size="' + l[4] + '" transform="rotate(' + l[3] + ' ' + l[1] + ' ' + l[2] + ')">' + l[0] + '</text>'; });
+    var cols = ['#6c1b17', '#8a3123', '#7b241d', '#9a442d', '#5f1614'];
+    for (i = 0; i < 5; i++) {
+      libros += '<g transform="translate(' + (878 + i * 3) + ' ' + (602 - i * 25) + ') rotate(' + (i % 2 ? -3 : 3) + ')"><rect width="' + (138 - i * 7) + '" height="22" rx="4" fill="' + cols[i] + '"/><path d="M12 11H' + (126 - i * 7) + '" stroke="#f5d6a2" stroke-width="2" opacity=".55"/><rect x="10" y="3" width="6" height="16" rx="2" fill="#f5d6a2" opacity=".35"/></g>';
+    }
+    return '<svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<radialGradient id="' + pref + 'sol" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6dd" stop-opacity=".98"/><stop offset=".62" stop-color="#fadb9f" stop-opacity=".66"/><stop offset="1" stop-color="#eeb273" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + pref + 'm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#962f22" stop-opacity=".56"/><stop offset="1" stop-color="#6d1a17" stop-opacity=".9"/></linearGradient>' +
+      '<linearGradient id="' + pref + 'm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78201b" stop-opacity=".66"/><stop offset="1" stop-color="#4a1011" stop-opacity=".95"/></linearGradient>' +
+      '<pattern id="' + pref + 'g" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".8" fill="#4b1b12" opacity=".16"/><circle cx="4.8" cy="5.2" r=".6" fill="#fff4dd" opacity=".24"/></pattern>' +
+      '</defs>' +
+      '<rect width="1200" height="900" fill="url(#' + pref + 'g)"/>' +
+      '<g fill="none" stroke="#5e1a15" stroke-dasharray="2 15" opacity=".17"><path d="M40 330H1160M40 520H1160M40 660H1160"/></g>' +
+      '<circle cx="720" cy="260" r="330" fill="url(#' + pref + 'sol)"/>' +
+      '<g class="um-giro" stroke="#6a2119" stroke-width="2.2" opacity=".4" stroke-linecap="round">' + rayos + '</g>' +
+      '<circle cx="720" cy="260" r="158" fill="#f9e1b2" opacity=".64"/>' +
+      '<circle cx="720" cy="260" r="158" fill="none" stroke="#75231b" stroke-width="2.5" opacity=".28"/>' +
+      '<circle cx="720" cy="260" r="130" fill="none" stroke="#75231b" stroke-width="1.6" stroke-dasharray="3 9" opacity=".26"/>' +
+      '<g class="um-nube" fill="#fff2dc" opacity=".32"><ellipse cx="250" cy="236" rx="136" ry="28"/><ellipse cx="326" cy="212" rx="78" ry="21"/><ellipse cx="174" cy="214" rx="54" ry="17"/></g>' +
+      '<g class="um-nube um-nube--2" fill="#fff2dc" opacity=".24"><ellipse cx="1010" cy="310" rx="148" ry="27"/><ellipse cx="938" cy="288" rx="76" ry="19"/><ellipse cx="1098" cy="290" rx="56" ry="16"/></g>' +
+      '<g opacity=".62" fill="none" stroke="#48140f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M190 648H376M212 648V410M354 648V410M168 410H398"/>' +
+      '<rect x="236" y="470" width="106" height="54" rx="5" fill="#48140f" opacity=".5" stroke="none"/>' +
+      '<circle cx="283" cy="532" r="92" stroke-width="9"/>' +
+      '<g class="um-giro"><circle cx="283" cy="532" r="12" fill="#48140f" stroke="none"/><path d="M283 440V624M191 532H375M218 467 348 597M348 467 218 597" stroke-width="4" opacity=".8"/></g>' +
+      '<path d="M364 478 438 446"/><circle cx="442" cy="445" r="9" fill="#48140f" stroke="none"/>' +
+      '<path d="M244 578H326" stroke-width="4" opacity=".6"/>' +
+      '</g>' +
+      '<g font-family="Georgia,\'Times New Roman\',serif" font-weight="700" fill="#45120f" opacity=".3">' + tipos + '</g>' +
+      '<g opacity=".86">' + libros + '</g>' +
+      '<path d="M-40 706 110 566 246 648 380 524 514 614 640 498 764 600 898 532 1040 628 1240 548 1240 940 -40 940Z" fill="url(#' + pref + 'm1)"/>' +
+      '<path d="M-40 804 150 672 300 738 468 642 620 732 790 648 960 742 1120 672 1240 722 1240 940 -40 940Z" fill="url(#' + pref + 'm2)"/>' +
+      '<path d="' + greca + '" fill="none" stroke="#f4d09a" stroke-width="3.5" opacity=".32"/>' +
+      '<g fill="none" stroke="#5c1812" stroke-width="2" opacity=".22"><path d="M872 186c8-12 24-12 30 2 10-8 22-2 22 10 10 0 16 8 12 16h-78c-10-2-12-14-2-18 4-8 10-10 16-10Z"/><path d="M300 338c8-12 24-12 30 2 10-8 22-2 22 10 10 0 16 8 12 16h-78c-10-2-12-14-2-18 4-8 10-10 16-10Z"/></g>' +
+      '</svg>';
+  }
+
+  function arteIntermedioDet(pref) {
+    var i, rnd = zafar(20261224), estrellas = '', halo = '', ticks = '';
+    for (i = 0; i < 96; i++) {
+      var sx = 40 + rnd() * 1120, sy = 24 + rnd() * 820, sr = (0.65 + rnd() * 1.6).toFixed(2), dur = (3.2 + rnd() * 4.6).toFixed(1), del = (-rnd() * 7).toFixed(1), so = (0.32 + rnd() * 0.55).toFixed(2);
+      estrellas += '<circle class="um-estrella" cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="' + sr + '" fill="#f7e6bd" opacity="' + so + '" style="animation-duration:' + dur + 's;animation-delay:' + del + 's"/>';
+    }
+    var vert = [[470, 300], [562, 266], [614, 348], [738, 312], [704, 428], [600, 494], [506, 422]];
+    var cPath = 'M' + vert.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L') + ' Z';
+    vert.forEach(function (p, k) {
+      halo += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="12" fill="#f9e3af" opacity=".15"/><circle class="um-estrella" cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#fbe8bc" style="animation-duration:' + (3.4 + k * 0.5).toFixed(1) + 's;animation-delay:-' + (k * 0.7).toFixed(1) + 's"/>';
+    });
+    for (i = 0; i < 36; i++) {
+      var ang = i * Math.PI / 18;
+      ticks += '<line x1="' + (600 + Math.cos(ang) * 196).toFixed(1) + '" y1="' + (392 + Math.sin(ang) * 196).toFixed(1) + '" x2="' + (600 + Math.cos(ang) * (i % 3 === 0 ? 182 : 188)).toFixed(1) + '" y2="' + (392 + Math.sin(ang) * (i % 3 === 0 ? 182 : 188)).toFixed(1) + '"/>';
+    }
+    return '<svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<radialGradient id="' + pref + 'luna" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f8e4b8" stop-opacity=".24"/><stop offset="1" stop-color="#f3d39a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + pref + 'm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a2f" stop-opacity=".66"/><stop offset="1" stop-color="#06111f" stop-opacity=".93"/></linearGradient>' +
+      '<linearGradient id="' + pref + 'm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071425" stop-opacity=".8"/><stop offset="1" stop-color="#040c17" stop-opacity=".98"/></linearGradient>' +
+      '<radialGradient id="' + pref + 'lam" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5cf86" stop-opacity=".3"/><stop offset="1" stop-color="#f5cf86" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      estrellas + '<g class="um-fugaz"><line x1="830" y1="120" x2="910" y2="150" stroke="#fff3d0" stroke-width="2.5" stroke-linecap="round"/><circle cx="830" cy="120" r="3" fill="#fff3d0"/></g>' +
+      '<circle cx="600" cy="392" r="340" fill="url(#' + pref + 'luna)"/>' +
+      '<g fill="none" stroke="#f2d49a" stroke-width="1.8" opacity=".46" stroke-linecap="round"><path d="' + cPath + '"/><path d="M562 266 704 428M614 348 600 494"/></g>' + halo +
+      '<g opacity=".62">' +
+      '<circle cx="600" cy="392" r="198" fill="#f7e2b3" opacity=".06"/>' +
+      '<circle cx="600" cy="392" r="198" fill="none" stroke="#efd09a" stroke-width="2.4" opacity=".55"/>' +
+      '<g stroke="#efd09a" stroke-width="1.5" opacity=".5">' + ticks + '</g>' +
+      '<g class="um-giro">' +
+      '<ellipse cx="600" cy="392" rx="198" ry="68" fill="none" stroke="#efd09a" stroke-width="2.2" opacity=".46"/>' +
+      '<ellipse cx="600" cy="392" rx="198" ry="68" fill="none" stroke="#efd09a" stroke-width="2.2" opacity=".36" transform="rotate(60 600 392)"/>' +
+      '<ellipse cx="600" cy="392" rx="198" ry="68" fill="none" stroke="#efd09a" stroke-width="2.2" opacity=".36" transform="rotate(120 600 392)"/>' +
+      '</g>' +
+      '<g class="um-giro um-giro--rev"><circle cx="600" cy="392" r="168" fill="none" stroke="#efd09a" stroke-width="1.6" stroke-dasharray="2 11" opacity=".62"/></g>' +
+      '<line x1="600" y1="168" x2="600" y2="616" stroke="#efd09a" stroke-width="1.6" opacity=".46" stroke-dasharray="3 7"/>' +
+      '<circle cx="600" cy="392" r="62" fill="#142d49" opacity=".76" stroke="#efd09a" stroke-width="2.4"/>' +
+      '<path d="M577 380 A30 30 0 0 1 616 363" fill="none" stroke="#efd09a" stroke-width="1.7" opacity=".65"/>' +
+      '</g>' +
+      '<g class="um-onda" fill="#a6c8c8" opacity=".09"><path d="M-120 648 C150 598 350 690 600 648 S1020 602 1320 658 L1320 770 C1020 730 820 768 600 746 S160 706 -120 752 Z"/></g>' +
+      '<path d="M-40 706 132 586 276 658 428 552 600 678 758 590 928 672 1078 592 1240 692 1240 940 -40 940Z" fill="url(#' + pref + 'm1)"/>' +
+      '<g class="um-onda" fill="#8ab3b7" opacity=".09"><path d="M-80 742 C180 702 400 772 640 734 S1040 706 1300 752 L1300 900 -80 900 Z"/></g>' +
+      '<path d="M-40 806 160 682 318 748 478 664 640 758 806 674 962 760 1124 684 1240 734 1240 940 -40 940Z" fill="url(#' + pref + 'm2)"/>' +
+      '<g opacity=".72" fill="#08182b" stroke="#e7c37b" stroke-width="2.6" stroke-linejoin="round">' +
+      '<path d="M852 668H1040V606H852 Z"/>' +
+      '<path d="M868 606 A72 72 0 0 1 1012 606 Z" fill="#0c2038"/>' +
+      '<path d="M930 606V544H956V606" fill="#17324f" stroke="none"/>' +
+      '<path d="M880 578 792 516" stroke="#f0ca86" stroke-width="6" stroke-linecap="round"/>' +
+      '<circle cx="789" cy="514" r="8" fill="#f0ca86" stroke="none"/>' +
+      '</g>' +
+      '<circle cx="242" cy="566" r="60" fill="url(#' + pref + 'lam)"/>' +
+      '<g opacity=".72" transform="translate(164 512)">' +
+      '<rect x="0" y="84" width="122" height="22" rx="4" fill="#081727"/><rect x="10" y="62" width="106" height="20" rx="4" fill="#0e243c"/><rect x="4" y="41" width="114" height="19" rx="4" fill="#0a1a2f"/>' +
+      '<path d="M14 51H110M19 72H108M11 95H118" stroke="#e8c37d" stroke-width="1.9" opacity=".65"/>' +
+      '<path d="M146 20 C161 31 161 49 146 60 C131 49 131 31 146 20 Z" fill="#f3ce86" opacity=".9"/><path d="M146 60V84" stroke="#f3ce86" stroke-width="2.2" opacity=".7"/>' +
+      '</g>' +
+      '</svg>';
+  }
+
+  function arteBasicoPlano(pref) {
+    var i, rayos = '', greca = '', tipos = '', libros = '';
+    for (i = 0; i < 24; i++) {
+      var a = i * Math.PI / 12, r1 = 118, r2 = (i % 3 === 0 ? 178 : 152);
+      rayos += '<line x1="' + (600 + Math.cos(a) * r1).toFixed(1) + '" y1="' + (190 + Math.sin(a) * r1).toFixed(1) + '" x2="' + (600 + Math.cos(a) * r2).toFixed(1) + '" y2="' + (190 + Math.sin(a) * r2).toFixed(1) + '"/>';
+    }
+    for (i = -20; i < 1240; i += 86) greca += 'M' + i + ' 402h44v-20h20v40h20v-20h44';
+    var letras = [['M', 432, 138, -9, 40], ['A', 512, 96, 7, 30], ['T', 760, 134, 9, 36], ['P', 842, 188, -6, 34], ['L', 322, 206, -11, 30], ['C', 910, 110, 10, 30]];
+    letras.forEach(function (l) { tipos += '<text x="' + l[1] + '" y="' + l[2] + '" font-size="' + l[4] + '" transform="rotate(' + l[3] + ' ' + l[1] + ' ' + l[2] + ')">' + l[0] + '</text>'; });
+    for (i = 0; i < 4; i++) libros += '<rect x="' + (968 + (i % 2) * 4) + '" y="' + (276 - i * 20) + '" width="' + (116 - i * 5) + '" height="18" rx="4" fill="' + ['#6c1b17', '#8a3123', '#7b241d', '#9a442d'][i] + '"/><path d="M' + (978 + (i % 2) * 4) + ' ' + (285 - i * 20) + 'h' + (96 - i * 5) + '" stroke="#f5d6a2" stroke-width="1.8" opacity=".55"/>';
+    return '<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<radialGradient id="' + pref + 'sol" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6dd" stop-opacity=".98"/><stop offset=".62" stop-color="#fadb9f" stop-opacity=".62"/><stop offset="1" stop-color="#eeb273" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + pref + 'm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#962f22" stop-opacity=".58"/><stop offset="1" stop-color="#6d1a17" stop-opacity=".92"/></linearGradient>' +
+      '<linearGradient id="' + pref + 'm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78201b" stop-opacity=".68"/><stop offset="1" stop-color="#4a1011" stop-opacity=".96"/></linearGradient>' +
+      '<pattern id="' + pref + 'g" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.2" r=".8" fill="#4b1b12" opacity=".16"/><circle cx="4.8" cy="5.2" r=".6" fill="#fff4dd" opacity=".24"/></pattern>' +
+      '</defs>' +
+      '<rect width="1200" height="420" fill="url(#' + pref + 'g)"/>' +
+      '<circle cx="600" cy="190" r="230" fill="url(#' + pref + 'sol)"/>' +
+      '<g class="um-giro" stroke="#6a2119" stroke-width="2" opacity=".4" stroke-linecap="round">' + rayos + '</g>' +
+      '<circle cx="600" cy="190" r="102" fill="#f9e1b2" opacity=".64"/><circle cx="600" cy="190" r="102" fill="none" stroke="#75231b" stroke-width="2.2" opacity=".28"/><circle cx="600" cy="190" r="82" fill="none" stroke="#75231b" stroke-width="1.4" stroke-dasharray="3 9" opacity=".26"/>' +
+      '<g class="um-nube" fill="#fff2dc" opacity=".3"><ellipse cx="280" cy="96" rx="110" ry="22"/><ellipse cx="344" cy="76" rx="62" ry="16"/></g>' +
+      '<g class="um-nube um-nube--2" fill="#fff2dc" opacity=".24"><ellipse cx="880" cy="64" rx="120" ry="20"/><ellipse cx="820" cy="46" rx="60" ry="14"/></g>' +
+      '<g font-family="Georgia,\'Times New Roman\',serif" font-weight="700" fill="#45120f" opacity=".3">' + tipos + '</g>' +
+      '<g opacity=".7" fill="none" stroke="#48140f" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M162 350H320M182 350V176M302 350V176M144 176H340"/>' +
+      '<rect x="198" y="226" width="88" height="40" rx="4" fill="#48140f" opacity=".5" stroke="none"/>' +
+      '<circle cx="242" cy="266" r="66" stroke-width="7"/><g class="um-giro"><circle cx="242" cy="266" r="9" fill="#48140f" stroke="none"/><path d="M242 200V332M176 266H308M195 219 289 313M289 219 195 313" stroke-width="3.2" opacity=".8"/></g>' +
+      '<path d="M310 238 366 214"/><circle cx="369" cy="213" r="7" fill="#48140f" stroke="none"/>' +
+      '</g>' +
+      '<g opacity=".88">' + libros + '</g>' +
+      '<path d="M-40 332 100 238 232 308 390 208 540 302 690 210 840 304 1000 226 1140 306 1240 246 1240 470 -40 470Z" fill="url(#' + pref + 'm1)"/>' +
+      '<path d="M-40 386 140 302 300 350 470 286 640 356 800 298 980 364 1130 310 1240 348 1240 470 -40 470Z" fill="url(#' + pref + 'm2)"/>' +
+      '<path d="' + greca + '" fill="none" stroke="#f4d09a" stroke-width="3" opacity=".26"/>' +
+      '</svg>';
+  }
+
+  function arteIntermedioPlano(pref) {
+    var i, rnd = zafar(20261225), estrellas = '', halo = '', ticks = '';
+    for (i = 0; i < 80; i++) {
+      var sx = 24 + rnd() * 1150, sy = 12 + rnd() * 370, sr = (0.6 + rnd() * 1.45).toFixed(2), dur = (3.2 + rnd() * 4.6).toFixed(1), del = (-rnd() * 7).toFixed(1), so = (0.32 + rnd() * 0.55).toFixed(2);
+      estrellas += '<circle class="um-estrella" cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="' + sr + '" fill="#f7e6bd" opacity="' + so + '" style="animation-duration:' + dur + 's;animation-delay:' + del + 's"/>';
+    }
+    var vert = [[410, 176], [486, 128], [576, 168], [664, 112], [736, 178], [704, 246], [592, 262], [486, 238]];
+    var cPath = 'M' + vert.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L') + ' Z';
+    vert.forEach(function (p, k) {
+      halo += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#f9e3af" opacity=".15"/><circle class="um-estrella" cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="#fbe8bc" style="animation-duration:' + (3.4 + k * 0.5).toFixed(1) + 's;animation-delay:-' + (k * 0.7).toFixed(1) + 's"/>';
+    });
+    for (i = 0; i < 30; i++) {
+      var ang = i * Math.PI / 15;
+      ticks += '<line x1="' + (600 + Math.cos(ang) * 148).toFixed(1) + '" y1="' + (196 + Math.sin(ang) * 148).toFixed(1) + '" x2="' + (600 + Math.cos(ang) * (i % 3 === 0 ? 136 : 141)).toFixed(1) + '" y2="' + (196 + Math.sin(ang) * (i % 3 === 0 ? 136 : 141)).toFixed(1) + '"/>';
+    }
+    return '<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<radialGradient id="' + pref + 'luna" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f8e4b8" stop-opacity=".22"/><stop offset="1" stop-color="#f3d39a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + pref + 'm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a2f" stop-opacity=".66"/><stop offset="1" stop-color="#06111f" stop-opacity=".93"/></linearGradient>' +
+      '<linearGradient id="' + pref + 'm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071425" stop-opacity=".8"/><stop offset="1" stop-color="#040c17" stop-opacity=".98"/></linearGradient>' +
+      '<radialGradient id="' + pref + 'lam" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f5cf86" stop-opacity=".3"/><stop offset="1" stop-color="#f5cf86" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      estrellas + '<g class="um-fugaz"><line x1="860" y1="56" x2="934" y2="84" stroke="#fff3d0" stroke-width="2.2" stroke-linecap="round"/><circle cx="860" cy="56" r="2.6" fill="#fff3d0"/></g>' +
+      '<circle cx="600" cy="196" r="260" fill="url(#' + pref + 'luna)"/>' +
+      '<g fill="none" stroke="#f2d49a" stroke-width="1.6" opacity=".44" stroke-linecap="round"><path d="' + cPath + '"/><path d="M486 128 704 246M576 168 592 262"/></g>' + halo +
+      '<g opacity=".6">' +
+      '<circle cx="600" cy="196" r="150" fill="#f7e2b3" opacity=".06"/><circle cx="600" cy="196" r="150" fill="none" stroke="#efd09a" stroke-width="2.2" opacity=".55"/>' +
+      '<g stroke="#efd09a" stroke-width="1.4" opacity=".5">' + ticks + '</g>' +
+      '<g class="um-giro"><ellipse cx="600" cy="196" rx="150" ry="54" fill="none" stroke="#efd09a" stroke-width="2" opacity=".46"/><ellipse cx="600" cy="196" rx="150" ry="54" fill="none" stroke="#efd09a" stroke-width="2" opacity=".34" transform="rotate(60 600 196)"/><ellipse cx="600" cy="196" rx="150" ry="54" fill="none" stroke="#efd09a" stroke-width="2" opacity=".34" transform="rotate(120 600 196)"/></g>' +
+      '<g class="um-giro um-giro--rev"><circle cx="600" cy="196" r="126" fill="none" stroke="#efd09a" stroke-width="1.5" stroke-dasharray="2 10" opacity=".62"/></g>' +
+      '<line x1="600" y1="28" x2="600" y2="364" stroke="#efd09a" stroke-width="1.5" opacity=".45" stroke-dasharray="3 7"/><circle cx="600" cy="196" r="46" fill="#142d49" opacity=".76" stroke="#efd09a" stroke-width="2.2"/>' +
+      '</g>' +
+      '<g class="um-onda" fill="#a6c8c8" opacity=".09"><path d="M-120 318 C150 286 350 344 600 318 S1020 292 1320 326 L1320 420 -120 420 Z"/></g>' +
+      '<path d="M-40 332 100 238 232 308 390 208 540 302 690 210 840 304 1000 226 1140 306 1240 246 1240 470 -40 470Z" fill="url(#' + pref + 'm1)"/>' +
+      '<g class="um-onda" fill="#8ab3b7" opacity=".08"><path d="M-80 356 C180 340 400 380 640 356 S1040 342 1300 366 L1300 420 -80 420 Z"/></g>' +
+      '<path d="M-40 386 140 302 300 350 470 286 640 356 800 298 980 364 1130 310 1240 348 1240 470 -40 470Z" fill="url(#' + pref + 'm2)"/>' +
+      '<g opacity=".72" fill="#08182b" stroke="#e7c37b" stroke-width="2.4" stroke-linejoin="round">' +
+      '<path d="M150 344H300V296H150 Z"/><path d="M162 296 A64 64 0 0 1 288 296 Z" fill="#0c2038"/><path d="M214 296V244H236V296" fill="#17324f" stroke="none"/><path d="M164 278 106 236" stroke="#f0ca86" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="235" r="7" fill="#f0ca86" stroke="none"/>' +
+      '</g>' +
+      '<circle cx="1002" cy="286" r="52" fill="url(#' + pref + 'lam)"/>' +
+      '<g opacity=".68" transform="translate(938 244)"><rect x="0" y="64" width="108" height="19" rx="4" fill="#081727"/><rect x="9" y="46" width="94" height="17" rx="4" fill="#0e243c"/><rect x="4" y="29" width="102" height="16" rx="4" fill="#0a1a2f"/><path d="M13 38H100M18 54H97M10 73H103" stroke="#e8c37d" stroke-width="1.7" opacity=".65"/><path d="M126 12 C139 21 139 37 126 46 C113 37 113 21 126 12 Z" fill="#f3ce86" opacity=".88"/><path d="M126 46V64" stroke="#f3ce86" stroke-width="2" opacity=".65"/></g>' +
+      '</svg>';
+  }
+  function arte(estilo, variante, pref) {
+    if (estilo === 'intermedio') return variante === 'plano' ? arteIntermedioPlano(pref) : arteIntermedioDet(pref);
+    return variante === 'plano' ? arteBasicoPlano(pref) : arteBasicoDet(pref);
+  }
+
+  /* ================= Render ================= */
+  function renderFiltros() {
+    var html = '<button type="button" class="um-chip" data-um-filtro="all" aria-pressed="true">Todas <em>' + M.books.length + '</em></button>';
+    PILLAR_ORDER.forEach(function (p) {
+      html += '<button type="button" class="um-chip" data-um-filtro="' + p + '" aria-pressed="false" style="--pc:' + PILLARS[p].color + '"><i aria-hidden="true"></i>' + esc(PILLARS[p].label) + ' <em>' + (M.counts[p] || 0) + '</em></button>';
+    });
+    filtrosEl.innerHTML = html;
+  }
+
+  function renderLibro(b, s, p, i) {
+    var e = M.byId[b.id];
+    var vuelve = e.recurrent ? 'Vuelve en ' + e.otherSems.map(function (o) { return 'S' + o.sem; }).join(', ') + '. ' : '';
+    var etiqueta = 'Semestre ' + s.id + ', ' + PILLARS[p].label + ': ' + b.title + '. ' + (b.author ? b.author + '. ' : '') + (b.pages > 0 ? fmt(b.pages) + ' páginas. ' : 'Lectura de consulta. ') + vuelve + 'Abrir ficha.';
+    return '<button type="button" class="um-libro" data-libro="' + esc(b.id) + '" data-etiqueta="' + esc(etiqueta) + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + esc(etiqueta) + '" title="' + esc(b.title) + '">' +
+      '<span class="um-parada" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<span class="um-carta">' +
+      '<span class="um-carta-top"><span class="um-pag">' + (b.pages > 0 ? fmt(b.pages) + ' págs.' : 'Consulta') + '</span>' +
+      (e.recurrent ? '<span class="um-sello-mini um-sello-mini--vuelve">↻ vuelve</span>' : '') +
+      '<span class="um-sello-mini um-sello-mini--leida">✓ leída</span><span class="um-sello-mini um-sello-mini--sig">Siguiente</span></span>' +
+      '<span class="um-titulo">' + esc(b.title) + '</span>' +
+      '<span class="um-autor">' + (b.author ? esc(b.author) : 'Autor por definir') + '</span>' +
+      '</span></button>';
+  }
+
+  function renderVia(s, p, pistaMode) {
+    var list = s.books.filter(function (b) { return b.pillar === p; });
+    var pista;
+    if (!list.length) pista = '<span class="um-vacia">Sin lecturas de ' + esc(PILLARS[p].label) + ' en esta fase. La vía sigue abierta.</span>';
+    else pista = list.map(function (b, i) { return renderLibro(b, s, p, i); }).join('');
+    return '<div class="um-via" data-pilar="' + p + '"' + (list.length ? '' : ' data-vacia="1"') + '>' +
+      '<div class="um-via-cab"><span class="um-via-ico" aria-hidden="true">' + esc(PILLARS[p].label.charAt(0)) + '</span><span class="um-via-nom">' + esc(PILLARS[p].label) + '</span><span class="um-via-num">' + list.length + '</span></div>' +
+      '<div class="um-via-pista">' + pista + '</div></div>';
+  }
+
+  function renderFase(s) {
+    var vias = PILLAR_ORDER.map(function (p) { return renderVia(s, p); }).join('');
+    return '<article class="um-fase" data-sem="' + s.id + '" data-lado="' + s.lado + '" aria-labelledby="umFaseT' + s.id + '">' +
+      '<div class="um-hito"><div class="um-sello" data-sello="' + s.id + '" style="--p:0%" aria-hidden="true"><span>S' + s.id + '</span></div><span class="um-hito-pie">Fase ' + s.id + '/' + SEMESTRES.length + '</span></div>' +
+      '<div class="um-terraza"><div class="um-terraza-cara">' +
+      '<header class="um-fase-cab"><div><p class="um-fase-k">' + esc(s.world.nivelEtiqueta) + ' · Fase ' + s.id + ' de ' + SEMESTRES.length + '</p><h3 id="umFaseT' + s.id + '">Semestre ' + s.id + '</h3></div>' +
+      '<div class="um-fase-datos"><span>' + s.books.length + ' lecturas</span><span>' + fmt(s.pages) + ' págs.</span><span class="um-fase-pct" data-leido="' + s.id + '">0 % leído</span></div></header>' +
+      '<div class="um-vias">' + vias + '</div>' +
+      '</div></div></article>';
+  }
+
+  function renderPuerta(desde, hasta, cambiaMundo, nextWorld) {
+    var dest = M.semById[hasta];
+    if (!dest) return '';
+    return '<div class="um-puerta"><div class="um-puerta-caja">' +
+      '<span class="um-puerta-k">S' + desde + ' <b aria-hidden="true">↓</b> S' + hasta + '</span>' +
+      '<span class="um-puerta-t">La ruta sigue en <b>S' + hasta + ' · ' + esc(dest.level) + '</b>' + (cambiaMundo && nextWorld ? ' · entras a <b>' + esc(nextWorld.nombre) + '</b>' : '') + '.</span>' +
+      '<button type="button" class="um-puerta-ir" data-ir-sem="' + hasta + '">Seguir a S' + hasta + ' ↓</button>' +
+      '</div></div>';
+  }
+
+  function renderFinal() {
+    var first = SEMESTRES[0].id;
+    return '<div class="um-final"><div class="um-final-caja">' +
+      '<p class="um-final-k">Fin de la ruta sistematizada</p><h2>Ocho fases, un solo camino</h2>' +
+      '<p>' + SEMESTRES.length + ' semestres, ' + M.books.length + ' lecturas y cuatro vías por fase. El avance se comparte con la Guía y las demás propuestas; el mapa-grafo de Formadores sigue disponible para ver las obras que vuelven.</p>' +
+      '<div class="um-final-acciones"><button type="button" class="um-final-btn" data-ir-sem="' + first + '">Volver a S' + first + ' ↑</button><button type="button" class="um-final-btn" data-um-ctrl="general">Ver la vista general</button></div>' +
+      '</div></div>';
+  }
+
+  function renderMundoDet(w, wi) {
+    var html = '<section class="um-mundo" data-mundo="' + w.estilo + '" data-nivel="' + esc(w.level) + '" aria-label="Mundo ' + w.romano + ': ' + esc(w.nombre) + ', ' + esc(w.nivelEtiqueta) + '">' +
+      '<div class="um-arte" aria-hidden="true">' + arte(w.estilo, 'det', 'd' + wi + w.estilo) + '</div>' +
+      '<svg class="um-camino" aria-hidden="true" focusable="false"></svg>' +
+      '<header class="um-mundo-cab"><div class="um-cartel"><p class="um-mundo-k">Mundo ' + w.romano + ' · ' + esc(w.nivelEtiqueta) + '</p><h2>' + esc(w.nombre) + '</h2><p class="um-mundo-m">' + rangoSems(w) + ' · ' + w.count + ' lecturas · ' + fmt(w.pages) + ' páginas</p></div></header>';
+    w.sems.forEach(function (s, si) {
+      html += renderFase(s);
+      if (si < w.sems.length - 1) html += renderPuerta(s.id, w.sems[si + 1].id, false, null);
+      else if (wi < M.worlds.length - 1) { var nw = M.worlds[wi + 1]; html += renderPuerta(s.id, nw.sems[0].id, true, nw); }
+    });
+    if (wi === M.worlds.length - 1) html += renderFinal();
+    html += '</section>';
+    return html;
+  }
+
+  function renderOvVia(s, p) {
+    var list = s.books.filter(function (b) { return b.pillar === p; });
+    var dots = '';
+    if (list.length) {
+      dots = list.map(function (b) {
+        var e = M.byId[b.id];
+        var etiqueta = 'S' + s.id + ' · ' + PILLARS[p].label + ': ' + b.title + '. ' + (e.recurrent ? 'Obra que vuelve. ' : '') + 'Abrir ficha.';
+        return '<button type="button" class="um-ov-punto' + (e.recurrent ? ' is-vuelve' : '') + '" data-libro="' + esc(b.id) + '" data-etiqueta="' + esc(etiqueta) + '" aria-haspopup="dialog" aria-expanded="false" aria-label="' + esc(etiqueta) + '" title="' + esc(b.title) + '"></button>';
+      }).join('');
+    } else dots = '<span class="um-ov-vacia">—</span>';
+    return '<div class="um-ov-via" data-pilar="' + p + '"' + (list.length ? '' : ' data-vacia="1"') + '>' +
+      '<span class="um-ov-via-ico" aria-hidden="true">' + esc(PILLARS[p].label.charAt(0)) + '</span>' +
+      '<span class="um-ov-linea" aria-hidden="true"></span><span class="um-ov-puntos">' + dots + '</span></div>';
+  }
+
+  function renderMundoMapa(w, wi) {
+    var islas = w.sems.map(function (s) {
+      var lanes = PILLAR_ORDER.map(function (p) { return renderOvVia(s, p); }).join('');
+      return '<div class="um-isla" data-sem="' + s.id + '">' +
+        '<button type="button" class="um-ov-sello" data-zoom-sem="' + s.id + '" style="--p:0%" aria-label="' + esc('Acercar al semestre ' + s.id + ', nivel ' + s.level + ': ' + s.books.length + ' lecturas') + '" title="Acercar a S' + s.id + '"><span>S' + s.id + '</span></button>' +
+        '<div class="um-isla-caja"><div class="um-isla-cara">' +
+        '<button type="button" class="um-ov-cab-btn" data-zoom-sem="' + s.id + '" aria-label="' + esc('Acercar al semestre ' + s.id + ' en detalle') + '"><b>Semestre ' + s.id + '</b><span>' + s.books.length + ' lecturas · ' + fmt(s.pages) + ' págs.</span><em>Acercar ↗</em></button>' +
+        '<div class="um-ov-vias">' + lanes + '</div>' +
+        '</div></div></div>';
+    }).join('');
+    return '<section class="um-mundo-mapa" data-mundo="' + w.estilo + '" data-nivel="' + esc(w.level) + '" aria-label="Mundo ' + w.romano + ': ' + esc(w.nombre) + ', ' + esc(w.nivelEtiqueta) + '">' +
+      '<div class="um-ov-arte" aria-hidden="true">' + arte(w.estilo, 'plano', 'o' + wi + w.estilo) + '</div>' +
+      '<svg class="um-camino" aria-hidden="true" focusable="false"></svg>' +
+      '<header class="um-ov-cab"><span class="k">Mundo ' + w.romano + '</span><h2>' + esc(w.nombre) + '</h2><span class="m">' + esc(w.nivelEtiqueta) + ' · ' + rangoSems(w) + ' · ' + w.count + ' lecturas</span></header>' +
+      '<div class="um-ov-fases">' + islas + '</div>' +
+      '</section>';
+  }
+
+  function fichaHTML(e) {
+    var b = e.b, p = PILLARS[e.pilar], s = e.sem;
+    var prev = M.books[e.idx - 1] || null, next = M.books[e.idx + 1] || null;
+    var leida = done.has(b.id);
+    var datos = b.pages > 0 ? '<span><b>' + fmt(b.pages) + '</b> págs.</span>' : '<span><b>Consulta</b></span>';
+    if (b.range) datos += '<span>Rango <b>' + esc(b.range) + '</b></span>';
+    if (b.mod) datos += '<span>' + esc(b.mod) + '</span>';
+    datos += '<span>' + esc(e.world.nivelEtiqueta) + ' · Fase ' + s.id + ' de ' + SEMESTRES.length + '</span>';
+    var otras = e.otherSems.map(function (o) {
+      var os = M.semById[o.sem];
+      return os ? '<button type="button" data-um-ir="' + esc(o.bookId) + '">S' + o.sem + ' · ' + esc(os.level) + ' ↗</button>' : '';
+    }).join('');
+    return '<div class="um-ficha-cab">' +
+      '<p class="um-ficha-k" style="--pc:' + p.color + '"><i aria-hidden="true"></i>S' + s.id + ' · ' + esc(e.world.nombre) + ' · ' + esc(p.label) + '</p>' +
+      '<button type="button" class="um-ficha-cerrar" data-um-cerrar aria-label="Cerrar ficha">×</button></div>' +
+      '<h2 id="umFichaTitulo" tabindex="-1">' + esc(b.title) + '</h2>' +
+      (b.author ? '<p class="um-ficha-autor">' + esc(b.author) + '</p>' : '') +
+      '<div class="um-ficha-datos">' + datos + '</div>' +
+      '<button type="button" class="um-ficha-leer' + (leida ? ' is-leida' : '') + '" data-um-leer="' + esc(b.id) + '" aria-pressed="' + (leida ? 'true' : 'false') + '">' +
+      '<span class="um-ficha-check" aria-hidden="true">' + (leida ? '✓' : '') + '</span><span class="um-ficha-leer-txt">' + (leida ? 'Leída · quitar marca' : 'Marcar como leída') + '</span></button>' +
+      '<p class="um-ficha-pista">El avance es local y se comparte con la Guía y las demás propuestas.</p>' +
+      '<div class="um-ficha-bloques">' +
+      (b.detail ? '<section><h3>Detalle de la lectura</h3><p>' + esc(b.detail) + '</p></section>' : '') +
+      (b.obj ? '<section><h3>Objetivo</h3><p>' + esc(b.obj) + '</p></section>' : '') +
+      '</div>' +
+      (otras ? '<section class="um-ficha-vuelve"><h3>Esta obra vuelve</h3><p>También se lee en otros semestres. Toca uno para ver esa parada.</p><div class="um-ficha-sems">' + otras + '</div></section>' : '') +
+      '<div class="um-ficha-nav">' +
+      '<button type="button" data-um-nav="-1"' + (prev ? '' : ' disabled') + ' title="' + (prev ? esc(prev.b.title) : 'No hay lectura anterior') + '">' + (prev ? '← Anterior' + (prev.sem.id !== s.id ? ' · S' + prev.sem.id : '') : '← Inicio de la ruta') + '</button>' +
+      '<button type="button" data-um-nav="1"' + (next ? '' : ' disabled') + ' title="' + (next ? esc(next.b.title) : 'No hay más lecturas') + '">' + (next ? 'Siguiente' + (next.sem.id !== s.id ? ' · S' + next.sem.id : '') + ' →' : 'Fin de la ruta') + '</button>' +
+      '</div>' +
+      (state.modo === 'general' ? '<div class="um-ficha-nav" style="grid-template-columns:1fr"><button type="button" data-um-ver="' + s.id + '">Acercar a S' + s.id + ' en el mapa</button></div>' : '');
+  }
+
+  /* ================= Caminos SVG ================= */
+  function offsetHasta(el, anc) {
+    var y = 0, n = el;
+    while (n && n !== anc) { y += n.offsetTop; n = n.offsetParent; }
+    return n === anc ? y : null;
+  }
+  function curvaSuave(pts) {
+    if (!pts.length) return '';
+    var d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || pts[i + 1];
+      var t = 0.55;
+      var c1x = p1.x + (p2.x - p0.x) * t / 3, c1y = p1.y + (p2.y - p0.y) * t / 3;
+      var c2x = p2.x - (p3.x - p1.x) * t / 3, c2y = p2.y - (p3.y - p1.y) * t / 3;
+      d += ' C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+    }
+    return d;
+  }
+  function dibujarCamino(world, selector, esGeneral) {
+    var svg = world.querySelector('.um-camino');
+    if (!svg) return null;
+    var W = world.offsetWidth, H = world.offsetHeight;
+    if (!W || !H) return null;
+    var wr = world.getBoundingClientRect();
+    var pts = [{ x: W / 2, y: 0 }];
+    cada(world.querySelectorAll(selector), function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      pts.push({ x: r.left + r.width / 2 - wr.left, y: r.top + r.height / 2 - wr.top });
+    });
+    if (pts.length < 2) return null;
+    pts.push({ x: W / 2, y: H });
+    var d = curvaSuave(pts);
+    var sw = W < 560 ? (esGeneral ? 12 : 16) : (W < 900 ? (esGeneral ? 18 : 22) : (esGeneral ? 22 : 28));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = '<path class="um-camino-borde" d="' + d + '" fill="none" stroke-width="' + (sw + 9) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="um-camino-cinta" d="' + d + '" fill="none" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path class="um-camino-guia" d="' + d + '" fill="none" stroke-width="' + (sw > 18 ? 3.2 : 2.4) + '" stroke-linecap="round" stroke-dasharray="' + (sw > 18 ? '2 14' : '2 10') + '"/>';
+    return svg.querySelector('.um-camino-cinta');
+  }
+  function dibujarCaminos() {
+    caminos.detalle = []; caminos.general = []; caminos.total = 0;
+    cada(document.querySelectorAll('#umLienzo .um-mundo'), function (w) {
+      var p = dibujarCamino(w, '.um-sello', false);
+      if (p) caminos.detalle.push({ world: w, path: p });
+    });
+    cada(document.querySelectorAll('#umMapaGeneral .um-mundo-mapa'), function (w) {
+      var p = dibujarCamino(w, '.um-ov-sello', true);
+      if (p) {
+        var len = 0;
+        try { len = p.getTotalLength(); } catch (e) { len = 0; }
+        caminos.general.push({ world: w, path: p, len: len });
+        caminos.total += len;
+      }
+    });
+  }
+  function actualizarAltoEscena() {
+    var h = escena.clientHeight || 620;
+    app.style.setProperty('--um-escena-h', h + 'px');
+  }
+  function programarDibujo() {
+    if (drawRaf !== null) return;
+    drawRaf = window.requestAnimationFrame(function () {
+      drawRaf = null;
+      actualizarAltoEscena();
+      dibujarCaminos();
+    });
+  }
+
+  /* ================= Viajero del mapa (un solo rAF) ================= */
+  function detenerViajero() {
+    if (viajero.raf !== null) { window.cancelAnimationFrame(viajero.raf); viajero.raf = null; }
+    var v = document.getElementById('umViajero');
+    if (v) v.classList.remove('is-visible');
+  }
+  function iniciarViajero() {
+    if (state.reducido || state.pausa || state.modo !== 'general' || document.hidden) return;
+    if (viajero.raf !== null) return;
+    viajero.ultimo = 0;
+    viajero.raf = window.requestAnimationFrame(pasoViajero);
+  }
+  function pasoViajero(now) {
+    var v = document.getElementById('umViajero');
+    if (!v || state.modo !== 'general' || state.pausa || state.reducido || document.hidden) {
+      if (viajero.raf !== null) { window.cancelAnimationFrame(viajero.raf); viajero.raf = null; }
+      if (v) v.classList.remove('is-visible');
+      return;
+    }
+    if (!viajero.ultimo) viajero.ultimo = now;
+    var dt = Math.min(0.05, Math.max(0, (now - viajero.ultimo) / 1000));
+    viajero.ultimo = now;
+    if (caminos.total > 0 && caminos.general.length) {
+      var dur = 27;
+      viajero.t = (viajero.t + dt / dur) % 1;
+      var target = viajero.t * caminos.total, acc = 0, item = null, local = 0;
+      for (var i = 0; i < caminos.general.length; i++) {
+        var c = caminos.general[i];
+        if (target <= acc + c.len || i === caminos.general.length - 1) {
+          item = c; local = Math.max(0, Math.min(c.len, target - acc)); break;
+        }
+        acc += c.len;
+      }
+      if (item) {
+        try {
+          var pt = item.path.getPointAtLength(local);
+          var wr = item.world.getBoundingClientRect();
+          var mr = mapaGeneral.getBoundingClientRect();
+          v.style.transform = 'translate(' + (pt.x + wr.left - mr.left).toFixed(1) + 'px,' + (pt.y + wr.top - mr.top).toFixed(1) + 'px) translate(-50%,-50%)';
+          v.classList.add('is-visible');
+        } catch (e) {}
+      }
+    }
+    viajero.raf = window.requestAnimationFrame(pasoViajero);
+  }
+
+  /* ================= Progreso y ficha ================= */
+  function cargarDone() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) done = new Set(JSON.parse(raw));
+    } catch (e) { done = new Set(); }
+  }
+  function notificarPadre() {
+    if (!state.enSitio) return;
+    try { window.parent.postMessage({ source: 'mp-formacion-avance', ids: Array.from(done) }, '*'); } catch (e) {}
+  }
+  function guardarDone() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(Array.from(done))); } catch (e) {}
+    notificarPadre();
+  }
+  function anunciar(msg) {
+    avisoEl.textContent = '';
+    window.setTimeout(function () { avisoEl.textContent = msg; }, 30);
+  }
+  function actualizarBotonFicha() {
+    var id = state.seleccion;
+    if (!id) return;
+    var btn = ficha.querySelector('[data-um-leer]');
+    if (!btn) return;
+    var leida = done.has(id);
+    btn.classList.toggle('is-leida', leida);
+    btn.setAttribute('aria-pressed', leida ? 'true' : 'false');
+    var chk = btn.querySelector('.um-ficha-check'), txt = btn.querySelector('.um-ficha-leer-txt');
+    if (chk) chk.textContent = leida ? '✓' : '';
+    if (txt) txt.textContent = leida ? 'Leída · quitar marca' : 'Marcar como leída';
+  }
+  function sincronizarProgreso() {
+    SEMESTRES.forEach(function (s) {
+      var pag = s.books.filter(function (b) { return done.has(b.id); }).reduce(function (a, b) { return a + b.pages; }, 0);
+      var pct = s.pages ? Math.round(pag / s.pages * 100) : 0;
+      if (!s.pages && s.books.length) pct = Math.round(s.books.filter(function (b) { return done.has(b.id); }).length / s.books.length * 100);
+      var sello = lienzo.querySelector('.um-sello[data-sello="' + s.id + '"]');
+      if (sello) sello.style.setProperty('--p', pct + '%');
+      var ovSello = mapaGeneral.querySelector('.um-ov-sello[data-zoom-sem="' + s.id + '"]');
+      if (ovSello) ovSello.style.setProperty('--p', pct + '%');
+      var leido = lienzo.querySelector('[data-leido="' + s.id + '"]');
+      if (leido) leido.textContent = pct + ' % leído';
+    });
+    var next = null, leidas = 0, total = M.books.length;
+    M.books.forEach(function (e) {
+      if (done.has(e.b.id)) leidas += 1;
+      else if (!next) next = e;
+    });
+    cada(app.querySelectorAll('[data-libro]'), function (el) {
+      var id = el.getAttribute('data-libro');
+      var leida = done.has(id), sig = !!(next && next.b.id === id);
+      el.classList.toggle('is-leida', leida);
+      el.classList.toggle('is-sig', sig);
+      var base = el.getAttribute('data-etiqueta');
+      if (base) el.setAttribute('aria-label', base + (leida ? ' Leída.' : '') + (sig ? ' Siguiente parada.' : ''));
+    });
+    progresoTxtEl.textContent = leidas + ' de ' + total + ' lecturas marcadas';
+    progresoBarEl.style.width = (total ? Math.round(leidas / total * 100) : 0) + '%';
+    siguienteEl.textContent = next ? ('S' + next.sem.id + ' · ' + next.b.title) : ('Ruta completada: las ' + total + ' lecturas están marcadas.');
+    if (state.seleccion) actualizarBotonFicha();
+  }
+  function pintarSeleccion() {
+    cada(app.querySelectorAll('[data-libro]'), function (el) {
+      var on = el.getAttribute('data-libro') === state.seleccion;
+      el.classList.toggle('is-abierto', on);
+      el.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+  }
+  function abrirFicha(id, opts) {
+    opts = opts || {};
+    var e = M.byId[id];
+    if (!e) return;
+    var estaba = !!state.seleccion;
+    if (!estaba) state.focoOrigen = document.activeElement;
+    if (opts.origen) state.focoOrigen = opts.origen;
+    if (state.activa !== e.sem.id) {
+      state.activa = e.sem.id; state.hudListo = true; actualizarHud();
+    }
+    state.seleccion = id;
+    pintarSeleccion();
+    ficha.innerHTML = fichaHTML(e);
+    ficha.scrollTop = 0;
+    ficha.classList.add('is-abierta');
+    ficha.setAttribute('aria-hidden', 'false');
+    window.setTimeout(function () {
+      var h = document.getElementById('umFichaTitulo');
+      if (h && ficha.classList.contains('is-abierta')) foco(h);
+    }, 50);
+    anunciar('Ficha abierta: ' + e.b.title + '.');
+  }
+  function cerrarFicha(silent) {
+    if (!state.seleccion) return;
+    state.seleccion = null;
+    ficha.classList.remove('is-abierta');
+    ficha.setAttribute('aria-hidden', 'true');
+    pintarSeleccion();
+    if (!silent) {
+      var back = state.focoOrigen;
+      state.focoOrigen = null;
+      window.setTimeout(function () {
+        if (focoVisible(back)) foco(back);
+        else if (state.modo === 'detalle' && focoVisible(clip)) foco(clip);
+        else {
+          var b = document.querySelector('#umMapaGeneral .um-ov-sello[data-zoom-sem="' + state.activa + '"]');
+          if (b) foco(b);
+        }
+      }, 30);
+    }
+  }
+  function marcarLeida(id) {
+    var e = M.byId[id];
+    if (!e) return;
+    if (done.has(id)) done.delete(id); else done.add(id);
+    guardarDone();
+    sincronizarProgreso();
+    actualizarBotonFicha();
+    anunciar((done.has(id) ? 'Marcada como leída: ' : 'Marca retirada: ') + e.b.title + '.');
+  }
+  function irALibro(id, opts) {
+    opts = opts || {};
+    var e = M.byId[id];
+    if (!e) return;
+    var origen = opts.origen || null;
+    state.activa = e.sem.id; state.hudListo = true;
+    if (state.modo === 'general') setModo('detalle', { sem: e.sem.id, smooth: false, focusMap: false });
+    else { actualizarHud(); irAFase(e.sem.id, opts.smooth !== false); window.setTimeout(syncScroll, state.reducido ? 20 : 640); }
+    abrirFicha(id, { origen: origen });
+  }
+  function navegarFicha(delta) {
+    if (!state.seleccion) return;
+    var e = M.byId[state.seleccion], target = M.books[e.idx + delta];
+    if (!target) return;
+    irALibro(target.b.id, { origen: state.focoOrigen });
+  }
+
+  /* ================= Modo, zoom, scroll ================= */
+  function actualizarHud() {
+    var sem = M.semById[state.activa] || SEMESTRES[0];
+    if (!sem) return;
+    var w = M.worldBySem[sem.id] || M.worlds[0];
+    mundoActualEl.setAttribute('data-mundo', w.estilo);
+    mundoNombreEl.textContent = state.modo === 'general' ? 'Ruta completa' : ('Mundo ' + w.romano + ' · ' + w.nombre);
+    mundoSubEl.textContent = state.modo === 'general' ? ('Vista general · ' + SEMESTRES.length + ' fases · ' + M.worlds.length + ' mundos') : (w.nivelEtiqueta + ' · Fase ' + sem.id + ' de ' + SEMESTRES.length);
+    if (state.modo === 'general') {
+      hudEl.innerHTML = '<b>Vista general</b> <span>· ' + SEMESTRES.length + ' fases · ' + M.worlds.length + ' mundos · ' + M.books.length + ' lecturas en un solo camino</span>';
+    } else {
+      hudEl.innerHTML = '<b>Fase ' + sem.id + ' de ' + SEMESTRES.length + ' · S' + sem.id + ' — ' + fmt(sem.pages) + ' págs.</b> <span>· ' + sem.books.length + ' lecturas · ≈' + fmt(sem.weekly) + ' págs./semana</span>';
+    }
+    cada(lienzo.querySelectorAll('.um-fase'), function (el) { el.classList.toggle('is-activa', +el.getAttribute('data-sem') === state.activa); });
+    cada(mapaGeneral.querySelectorAll('.um-isla'), function (el) { el.classList.toggle('is-activa', +el.getAttribute('data-sem') === state.activa); });
+  }
+  function irAFase(sem, smooth) {
+    var stage = clip.querySelector('.um-fase[data-sem="' + sem + '"]');
+    if (!stage) return;
+    if (!clip.getBoundingClientRect().height) return;
+    var y = offsetHasta(stage, clip);
+    if (y === null) return;
+    var top = Math.max(0, y - 2);
+    if (smooth && !state.reducido && Math.abs(top - clip.scrollTop) <= 2600) {
+      try { clip.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { clip.scrollTop = top; }
+    } else clip.scrollTop = top;
+  }
+  function syncScroll() {
+    if (state.modo !== 'detalle') return;
+    var rect = clip.getBoundingClientRect();
+    if (!rect.height || !rect.width) return;
+    var linea = clip.scrollTop + Math.min(150, rect.height * 0.32);
+    var act = null;
+    cada(clip.querySelectorAll('.um-fase'), function (st) {
+      var y = offsetHasta(st, clip);
+      if (y !== null && y <= linea) act = +st.getAttribute('data-sem');
+    });
+    if (act === null) act = SEMESTRES.length ? SEMESTRES[0].id : 1;
+    if (state.activa !== act || !state.hudListo) {
+      state.activa = act; state.hudListo = true; actualizarHud();
+    }
+  }
+  function setModo(modo, opts) {
+    opts = opts || {};
+    if (modo !== 'detalle' && modo !== 'general') return;
+    var origen = document.activeElement;
+    if (!opts.keepFicha) cerrarFicha(true);
+    if (opts.sem && M.semById[opts.sem]) state.activa = +opts.sem;
+    state.modo = modo;
+    app.setAttribute('data-modo', modo);
+    capaDetalle.setAttribute('aria-hidden', modo === 'detalle' ? 'false' : 'true');
+    capaGeneral.setAttribute('aria-hidden', modo === 'general' ? 'false' : 'true');
+    btnOut.disabled = modo !== 'detalle';
+    btnIn.disabled = modo !== 'general';
+    var enGeneral = modo === 'general';
+    btnGeneral.setAttribute('aria-pressed', enGeneral ? 'true' : 'false');
+    btnGeneral.title = enGeneral ? 'Volver al detalle de la fase' : 'Vista general de la ruta';
+    btnGeneral.setAttribute('aria-label', enGeneral ? 'Volver al detalle de la fase' : 'Ver la ruta completa en vista general');
+    actualizarHud();
+    actualizarAltoEscena();
+    if (modo === 'general') {
+      detenerViajero();
+      programarDibujo();
+      window.setTimeout(iniciarViajero, 100);
+      if (opts.focusMap) window.setTimeout(function () {
+        var s = mapaGeneral.querySelector('.um-ov-sello[data-zoom-sem="' + state.activa + '"]');
+        if (s) foco(s);
+      }, 80);
+      else if (origen === btnOut) window.setTimeout(function () { if (!btnIn.disabled) foco(btnIn); }, 0);
+    } else {
+      detenerViajero();
+      irAFase(state.activa, !!opts.smooth);
+      syncScroll();
+      window.setTimeout(syncScroll, 80);
+      if (opts.smooth && !state.reducido) window.setTimeout(syncScroll, 640);
+      if (opts.focusMap) window.setTimeout(function () { foco(clip); }, 80);
+      else if (origen === btnIn) window.setTimeout(function () { if (!btnOut.disabled) foco(btnOut); }, 0);
+    }
+    if (state.seleccion) actualizarBotonFicha();
+  }
+  function irASem(sem) {
+    if (!M.semById[sem]) return;
+    cerrarFicha(true);
+    state.activa = sem; state.hudListo = true;
+    if (state.modo === 'general') { setModo('detalle', { sem: sem, smooth: false, focusMap: true }); return; }
+    actualizarHud();
+    irAFase(sem, true);
+    anunciar('Bajando a la fase ' + sem + '.');
+    window.setTimeout(function () { syncScroll(); foco(clip); }, state.reducido ? 20 : 680);
+  }
+  function setFiltro(p) {
+    if (p !== 'all' && PILLAR_ORDER.indexOf(p) === -1) p = 'all';
+    state.filtro = p;
+    app.setAttribute('data-filtro', p);
+    cada(filtrosEl.querySelectorAll('.um-chip'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-um-filtro') === p ? 'true' : 'false'); });
+    if (p === 'all') anunciar('Mostrando las cuatro vías: ' + M.books.length + ' lecturas.');
+    else anunciar('Vía de ' + PILLARS[p].label + ' iluminada: ' + (M.counts[p] || 0) + ' lecturas. Las demás vías quedan atenuadas.');
+  }
+  function togglePausa() {
+    state.pausa = !state.pausa;
+    app.classList.toggle('is-pausado', state.pausa);
+    btnPausa.setAttribute('aria-pressed', state.pausa ? 'true' : 'false');
+    btnPausa.setAttribute('aria-label', state.pausa ? 'Reanudar animación' : 'Pausar animación');
+    btnPausa.title = state.pausa ? 'Reanudar animación' : 'Pausar animación';
+    if (state.pausa) detenerViajero(); else iniciarViajero();
+    anunciar(state.pausa ? 'Animación en pausa.' : 'Animación reanudada.');
+  }
+
+  /* ================= Eventos ================= */
+  function bindEventos() {
+    app.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var ctrl = t.closest('[data-um-ctrl]');
+      if (ctrl) {
+        var act = ctrl.getAttribute('data-um-ctrl');
+        if (act === 'out') { if (state.modo === 'detalle') setModo('general', { sem: state.activa, focusMap: false }); }
+        else if (act === 'in') { if (state.modo === 'general') setModo('detalle', { sem: state.activa, smooth: false, focusMap: false }); }
+        else if (act === 'general') setModo(state.modo === 'general' ? 'detalle' : 'general', { sem: state.activa, focusMap: false });
+        else if (act === 'pausa') togglePausa();
+        return;
+      }
+      var chip = t.closest('[data-um-filtro]');
+      if (chip) { setFiltro(chip.getAttribute('data-um-filtro')); return; }
+      if (t.closest('[data-um-cerrar]')) { cerrarFicha(false); return; }
+      var leer = t.closest('[data-um-leer]');
+      if (leer) { marcarLeida(leer.getAttribute('data-um-leer')); return; }
+      var nav = t.closest('[data-um-nav]');
+      if (nav) { navegarFicha(+nav.getAttribute('data-um-nav')); return; }
+      var ver = t.closest('[data-um-ver]');
+      if (ver) { cerrarFicha(true); setModo('detalle', { sem: +ver.getAttribute('data-um-ver'), smooth: false, focusMap: true }); return; }
+      var ir = t.closest('[data-um-ir]');
+      if (ir) { irALibro(ir.getAttribute('data-um-ir'), { origen: state.focoOrigen }); return; }
+      var puerta = t.closest('[data-ir-sem]');
+      if (puerta) { irASem(+puerta.getAttribute('data-ir-sem')); return; }
+      var libro = t.closest('[data-libro]');
+      if (libro) { abrirFicha(libro.getAttribute('data-libro')); return; }
+      var zs = t.closest('[data-zoom-sem]');
+      if (zs) { cerrarFicha(true); setModo('detalle', { sem: +zs.getAttribute('data-zoom-sem'), smooth: false, focusMap: true }); return; }
+      var isla = t.closest('.um-isla');
+      if (isla) { cerrarFicha(true); setModo('detalle', { sem: +isla.getAttribute('data-sem'), smooth: false, focusMap: true }); return; }
+      if (state.seleccion && !t.closest('.um-ficha') && !t.closest('.um-barra') && !t.closest('.um-pie')) cerrarFicha(false);
+    });
+    clip.addEventListener('scroll', function () {
+      if (scrollRaf !== null) return;
+      scrollRaf = window.requestAnimationFrame(function () { scrollRaf = null; syncScroll(); });
+    }, { passive: true });
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && state.seleccion) { ev.preventDefault(); cerrarFicha(false); }
+    });
+    window.addEventListener('resize', programarDibujo);
+    window.addEventListener('orientationchange', programarDibujo);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) detenerViajero();
+      else iniciarViajero();
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var alCambiar = function () { state.reducido = !!mq.matches; if (state.reducido) detenerViajero(); else if (state.modo === 'general') iniciarViajero(); };
+      if (mq.addEventListener) mq.addEventListener('change', alCambiar);
+      else if (mq.addListener) mq.addListener(alCambiar);
+    }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () { programarDibujo(); });
+      ro.observe(escena); ro.observe(mapaGeneral);
+    }
+    window.addEventListener('message', function (ev) {
+      var d = ev.data;
+      if (!d || d.source !== 'mp-formacion-padre' || !Array.isArray(d.ids)) return;
+      done = new Set(d.ids);
+      sincronizarProgreso();
+    });
+    window.addEventListener('storage', function (ev) {
+      if (ev.key !== LS_KEY) return;
+      try { done = ev.newValue ? new Set(JSON.parse(ev.newValue)) : new Set(); } catch (e) { done = new Set(); }
+      sincronizarProgreso();
+    });
+    if (state.enSitio) {
+      window.addEventListener('load', function () { setTimeout(notificarPadre, 80); });
+    }
+  }
+
+  /* ================= Arranque ================= */
+  function iniciar() {
+    try { state.enSitio = !!(window.parent && window.parent !== window); } catch (e) { state.enSitio = false; }
+    cargarDone();
+    construirModelo();
+    if (!SEMESTRES.length) { lienzo.innerHTML = '<p style="padding:24px;color:#fbf1dc">No hay datos de semestres para mostrar.</p>'; return; }
+    renderFiltros();
+    lienzo.innerHTML = M.worlds.map(renderMundoDet).join('');
+    mapaGeneral.innerHTML = M.worlds.map(renderMundoMapa).join('') + '<div class="um-viajero" id="umViajero" aria-hidden="true"></div>';
+    state.activa = SEMESTRES[0].id;
+    state.hudListo = true;
+    bindEventos();
+    sincronizarProgreso();
+    actualizarHud();
+    state.iniciado = true;
+    window.requestAnimationFrame(function () {
+      actualizarAltoEscena();
+      irAFase(state.activa, false);
+      syncScroll();
+      dibujarCaminos();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(programarDibujo);
+      window.setTimeout(programarDibujo, 250);
+    });
+    if (state.enSitio) window.setTimeout(notificarPadre, 160);
+  }
+
+  iniciar();
+})();
+
+</script>
+</body>
+</html>
