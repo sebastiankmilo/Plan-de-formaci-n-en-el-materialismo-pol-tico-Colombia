@@ -1,18 +1,10 @@
 # Secretaría de formación — página web
 
-- `index.html`: página interactiva con dos vistas sobre los mismos datos. Es la que se sirve.
-  - **Estudiantes** (Guía y seguimiento): selector de recorrido con cuatro opciones, en este orden: *Ruta por fases*, *La biblioteca que vuelve*, *De la montaña al mar* (por defecto) y, al final, *Guía por semestres* como complemento. *Guía por semestres* va nativa dentro de `index.html`; las tres propuestas se cargan en un iframe con `srcdoc` desde copias incrustadas en base64 (no dependen de rutas relativas: funcionan con `file://`, sin red y en vistas previas). El avance se guarda en `localStorage` (`mp-formacion-avance-v1`) y se comparte entre todas: la barra de la cabecera, la Guía y las propuestas se sincronizan con eventos `storage` y `postMessage`. La Biblioteca marca lecturas en su ficha y la Ruta y De la montaña al mar en la ficha de cada libro.
-  - **Formadores** (Reportes y análisis): el `Mapa de la ruta` (grafo de semestres y obras, con sus filtros) y los reportes: carga por semestre calculada frente a `carga_declarada` y `paginas_semana_declarada`, distribución por pilar, obras que vuelven y lecturas por definir. El reporte se puede imprimir. No lee ni asocia el avance de estudiantes.
-  - Rutas por hash: `#estudiantes` (por defecto, De la montaña al mar), `#estudiantes/guia`, `#estudiantes/ruta`, `#estudiantes/biblioteca` y `#formadores`.
-- `propuestas/`: copias autocontenidas generadas desde `../recursos/` por `datos/incrustar_propuestas.py`. No se editan a mano: ese script las regenera y además las incrusta en `index.html`.
-  - `propuesta-ruta-por-fases.html`: mapa 2.5D; ya usaba `mp-formacion-avance-v1`; el script añade el puente de avance al sitio.
-  - `propuesta-biblioteca-que-vuelve.html`: librero; el script añade la casilla «Marcar como leída» en la ficha y el contador «Leídas: N de 45».
-  - `propuesta-de-la-montana-al-mar.html`: recorrido por terrazas y vías; ya trae su puente de avance y datos propios. El script lo valida y lo incrusta tal cual (la fuente se guarda en `propuestas/`).
-  - Las tres copias se incrustan en base64 entre los marcadores `PROPUESTAS-EMBEBIDAS` de `index.html`. Al generar, el script avisa si los datos propios de las propuestas originales no coinciden con `datos/`.
+- `index.html`: página interactiva (mapa-grafo de la ruta y lecturas por semestre). Es la que se sirve.
 - `datos/`: los datos están fragmentados por semestre, igual que en la página.
   - `semestres.json`: índice con el orden de los archivos y el nombre de `pendientes.json`.
   - `semestre-1.json` … `semestre-8.json`: un semestre y sus libros.
-  - `pendientes.json`: lecturas que la propuesta marca como «(Pendiente por definir)» en Nivel/Semestre; no se asignan a ningún semestre ni suman cargas; se muestran solo en el reporte de Formadores («Lecturas por definir»), no en la Guía de Estudiantes.
+  - `pendientes.json`: lecturas que la propuesta marca como «(Pendiente por definir)» en Nivel/Semestre; no se asignan a ningún semestre y la página las muestra aparte.
   - `fuente/propuesta-base-de-formacion.md`: última versión de la propuesta que se importó.
   - `importar_propuesta.py`: convierte la propuesta en los JSON anteriores y actualiza el respaldo incrustado.
   - `actualizar_respaldo.py`: si editas los JSON a mano, regenera la copia incrustada que lleva `index.html`.
@@ -33,9 +25,6 @@ cp "/ruta/a/PROPUESTA BASE DE FORMACIÓN.md" datos/fuente/propuesta-base-de-form
 # 2. Importa: escribe los JSON por semestre, pendientes.json, semestres.json
 #    y actualiza los datos incrustados de index.html
 python3 datos/importar_propuesta.py
-
-# 3. Regenera y vuelve a incrustar las propuestas de Estudiantes
-python3 datos/incrustar_propuestas.py
 ```
 
 También puedes pasar la ruta directamente, sin copiarla:
